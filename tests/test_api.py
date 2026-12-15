@@ -45,7 +45,11 @@ def test_flow(client):
     assert client.patch(change, headers=staff, json={"status":"invalid"}).status_code == 422
     for status in ("assigned", "in_progress", "resolved"):
         assert client.patch(change, headers=staff, json={"status":status}).status_code == 200
-        assert client.get(url, headers=visitor).json()["data"]["status"] == status
+        updated = client.get(url, headers=visitor).json()["data"]
+        assert updated == dict(report, status=status)
+        rows = client.get("reports", headers=staff).json()["data"]
+        assert [row for row in rows if row["id"] == report["id"]] == [updated]
+        assert all("tracking_token" not in row for row in rows)
 
 
 @pytest.mark.parametrize("fields", [{}, {"lat":1}, {"lat":91,"lng":2}, {"lat":1,"lng":181}])
@@ -79,3 +83,27 @@ def test_contract():
     assert spec == app.openapi()
     assert sum(len(x) for x in spec["paths"].values()) == 7
     Report.model_validate(json.loads(Path("contracts/fixtures/report.fixture.json").read_text(encoding="utf8"))["data"])
+
+
+def test_swagger_leaves_location_blank(client):
+    assert "/docs/openapi.json" in client.get("http://testserver/docs").text
+    schemas = client.get("http://testserver/docs/openapi.json").json()["components"]["schemas"]
+    forms = [s["properties"] for s in schemas.values() if "image" in s.get("properties", {})]
+    assert len(forms) == 2
+    for form in forms:
+        assert form["lat"]["example"] == form["lng"]["example"] == ""
+    body = client.post("reports", data=dict(data, lat="", lng="")).json()["data"]
+    assert body["location"]["source"] == "none"
+    assert body["location"]["lat"] is body["location"]["lng"] is None
+
+
+@pytest.mark.parametrize("lat,lng", [(-90,-180), (90,180), (0,0)])
+def test_explicit_coordinates(client, lat, lng):
+    loc = client.post("reports", data=dict(data, lat=lat, lng=lng)).json()["data"]["location"]
+    assert (loc["source"], loc["lat"], loc["lng"]) == ("gps", lat, lng)
+
+
+def test_staff_disabled(client, monkeypatch):
+    monkeypatch.delenv("STAFF_TOKEN")
+    assert client.get("reports", headers=staff).status_code == 403
+    assert client.get("health").json()["data"]["staff_configured"] is False
