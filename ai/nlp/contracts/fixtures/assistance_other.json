@@ -1,0 +1,49 @@
+{
+  "_label": "FIXTURE — hand-written model analysis passed through the real deterministic pipeline. Not a live AI result.",
+  "request": {
+    "text": "Help me please.",
+    "language": null
+  },
+  "model_analysis": {
+    "language": "en",
+    "arabic_text": "ساعدني من فضلك.",
+    "primary_need": "Unspecified request for help.",
+    "category": "other",
+    "secondary_categories": [],
+    "negated_needs": [],
+    "danger_signals": [],
+    "priority": "normal",
+    "route": "manual_review",
+    "is_ambiguous": true,
+    "injection_attempt": false,
+    "needs_review": true,
+    "missing_information": [
+      "type of help needed"
+    ],
+    "reply": "Are you lost, or do you need health help, mobility help, or help with a safety problem?"
+  },
+  "expected_assistance": {
+    "original_text": "Help me please.",
+    "language": "en",
+    "arabic_text": "ساعدني من فضلك.",
+    "category": "other",
+    "priority": "normal",
+    "route": "manual_review",
+    "reply": "[FIXTURE] Are you lost, or do you need health help, mobility help, or help with a safety problem?",
+    "needs_review": true
+  },
+  "expected_envelope": {
+    "ok": true,
+    "data": {
+      "original_text": "Help me please.",
+      "language": "en",
+      "arabic_text": "ساعدني من فضلك.",
+      "category": "other",
+      "priority": "normal",
+      "route": "manual_review",
+      "reply": "[FIXTURE] Are you lost, or do you need health help, mobility help, or help with a safety problem?",
+      "needs_review": true
+    },
+    "error": null
+  }
+}

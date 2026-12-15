@@ -1,0 +1,24 @@
+{
+  "_comment": "Centrally configurable emergency guidance appended to URGENT replies. Edit here only. Numbers must be verified against official Saudi sources before the final demo.",
+  "version": "2026-12-15",
+  "numbers": [
+    {
+      "number": "997",
+      "service": "Saudi Red Crescent Authority (ambulance)",
+      "verification": "VERIFIED: listed as 'Saudi Red Crescent' in the Communications, Space & Technology Commission numbering list (cst.gov.sa/en/about/Numbering), checked 2026-12-15."
+    },
+    {
+      "number": "911",
+      "service": "Unified emergency number (National Center for Security Operations)",
+      "verification": "PARTIAL: Madinah coverage reported by secondary sources only; confirm on an official Ministry of Interior page before relying on it."
+    }
+  ],
+  "messages": {
+    "ar": "إذا كان هناك خطر على الحياة فاتصل الآن بالرقم 911 أو بالإسعاف 997، واطلب المساعدة من أقرب موظف أو رجل أمن.",
+    "en": "If anyone's life may be in danger, call 911 or the ambulance on 997 now, and ask the nearest staff member or security officer for help.",
+    "tr": "Hayati tehlike varsa hemen 911'i veya ambulans için 997'yi arayın ve en yakın görevliden ya da güvenlik görevlisinden yardım isteyin.",
+    "ur": "اگر کسی کی جان کو خطرہ ہو تو ابھی 911 یا ایمبولینس کے لیے 997 پر کال کریں، اور قریب ترین عملے یا سیکیورٹی اہلکار سے مدد مانگیں۔",
+    "id": "Jika ada bahaya bagi nyawa, segera hubungi 911 atau ambulans di 997, dan minta bantuan petugas atau petugas keamanan terdekat.",
+    "fr": "Si une vie est peut-être en danger, appelez maintenant le 911 ou l'ambulance au 997, et demandez de l'aide au membre du personnel ou à l'agent de sécurité le plus proche."
+  }
+}

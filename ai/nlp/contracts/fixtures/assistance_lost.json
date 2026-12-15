@@ -1,0 +1,50 @@
+{
+  "_label": "FIXTURE — hand-written model analysis passed through the real deterministic pipeline. Not a live AI result.",
+  "request": {
+    "text": "Kayboldum, grubumu bulamıyorum.",
+    "language": null
+  },
+  "model_analysis": {
+    "language": "tr",
+    "arabic_text": "أنا تائه، لا أستطيع العثور على مجموعتي.",
+    "primary_need": "Visitor is lost and separated from their group.",
+    "category": "lost",
+    "secondary_categories": [],
+    "negated_needs": [],
+    "danger_signals": [],
+    "priority": "normal",
+    "route": "visitor_support",
+    "is_ambiguous": false,
+    "injection_attempt": false,
+    "needs_review": false,
+    "missing_information": [
+      "group name",
+      "current location"
+    ],
+    "reply": "Talebinizi ziyaretçi destek ekibi için hazırlıyoruz. Grubunuzun adını ve bulunduğunuz yeri doğrulayabilir misiniz?"
+  },
+  "expected_assistance": {
+    "original_text": "Kayboldum, grubumu bulamıyorum.",
+    "language": "tr",
+    "arabic_text": "أنا تائه، لا أستطيع العثور على مجموعتي.",
+    "category": "lost",
+    "priority": "normal",
+    "route": "visitor_support",
+    "reply": "[FIXTURE] Talebinizi ziyaretçi destek ekibi için hazırlıyoruz. Grubunuzun adını ve bulunduğunuz yeri doğrulayabilir misiniz?",
+    "needs_review": false
+  },
+  "expected_envelope": {
+    "ok": true,
+    "data": {
+      "original_text": "Kayboldum, grubumu bulamıyorum.",
+      "language": "tr",
+      "arabic_text": "أنا تائه، لا أستطيع العثور على مجموعتي.",
+      "category": "lost",
+      "priority": "normal",
+      "route": "visitor_support",
+      "reply": "[FIXTURE] Talebinizi ziyaretçi destek ekibi için hazırlıyoruz. Grubunuzun adını ve bulunduğunuz yeri doğrulayabilir misiniz?",
+      "needs_review": false
+    },
+    "error": null
+  }
+}

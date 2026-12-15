@@ -1,0 +1,7 @@
+{
+    "note":  "Fresh final test set written AFTER held-out failure analysis and BEFORE any run with prompt v1.6. Evaluated once.",
+    "sha256":  "40ef019c7984ccb661b8ce7775c97c1cc340b2ab14c92d8cd4525a69f6d1f858",
+    "file":  "fresh_v2.jsonl",
+    "items":  42,
+    "frozen_at_utc":  "2026-12-15T20:08:39Z"
+}

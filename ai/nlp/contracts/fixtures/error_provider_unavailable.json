@@ -1,0 +1,9 @@
+{
+  "_label": "FIXTURE",
+  "ok": false,
+  "data": null,
+  "error": {
+    "code": "PROVIDER_UNAVAILABLE",
+    "message": "The AI provider is temporarily unavailable."
+  }
+}
