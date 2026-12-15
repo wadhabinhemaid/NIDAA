@@ -2,6 +2,7 @@ import asyncio
 import os
 import secrets
 import sqlite3
+from copy import deepcopy
 from contextlib import closing
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -11,6 +12,7 @@ from uuid import UUID, uuid4
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPBearer
 from fastapi.staticfiles import StaticFiles
@@ -20,7 +22,26 @@ from .analysis import assistance, engine, fixtures, location, position, request_
 from .models import Assistance, Created, Failure, Health, Location, Report, Success, Update
 
 load_dotenv()
-app = FastAPI(title="NIDAA", version="1.0.0")
+app = FastAPI(title="NIDAA", version="1.0.0", docs_url=None)
+
+
+@app.get("/docs", include_in_schema=False)
+def docs():
+    return get_swagger_ui_html(openapi_url="/docs/openapi.json", title="NIDAA · API")
+
+
+@app.get("/docs/openapi.json", include_in_schema=False)
+def interactive_schema():
+    # Swagger samples optional numeric fields at their minimum. Keep the
+    # canonical numeric schema intact and start the interactive forms blank.
+    schema = deepcopy(app.openapi())
+    for body in schema["components"]["schemas"].values():
+        fields = body.get("properties", {})
+        if "image" in fields and {"lat", "lng"} <= fields.keys():
+            for key in ("lat", "lng"):
+                fields[key]["example"] = ""
+                fields[key]["description"] = "Optional: send both coordinates only with consent."
+    return schema
 codes = {400: "INVALID_INPUT", 401: "UNAUTHORIZED", 403: "FORBIDDEN",
          404: "NOT_FOUND", 422: "INVALID_INPUT", 503: "UNAVAILABLE"}
 api = APIRouter(prefix="/api/v1", responses={n: {"model": Failure} for n in codes})
