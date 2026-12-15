@@ -1,0 +1,14 @@
+**
+!backend/
+!backend/*.py
+!backend/requirements.txt
+!ai/
+!ai/**/*.py
+!frontend/
+!frontend/dist/
+!frontend/dist/**
+**/.env*
+**/*.db*
+**/*.sqlite*
+**/*.pem
+**/*.key

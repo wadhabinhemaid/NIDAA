@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8010:8000"
+    environment:
+      STAFF_TOKEN: ${STAFF_TOKEN:?Set STAFF_TOKEN before starting}
+      USE_FIXTURES: ${USE_FIXTURES:-false}
+    volumes:
+      - reports:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+volumes:
+  reports:
