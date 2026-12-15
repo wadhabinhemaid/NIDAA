@@ -1,0 +1,198 @@
+/*
+ * NIDAA design tokens: the ONLY file in the operations dashboard that holds raw colors, fonts,
+ * radii, spacing, shadows and motion values. Every other stylesheet (and the map markers, via
+ * getComputedStyle) reads these variables. When Member 03 publishes shared/ui tokens, replace
+ * this file (or import theirs here) and the dashboard follows.
+ *
+ * Two themes: :root (light, default) and [data-theme="dark"]. Both define the same variables.
+ * Contrast: every text color meets WCAG AA (>= 4.5:1) on its paired background in BOTH themes
+ * (checked by tests/tokens.test.js). Marker colors (--nidaa-pri-*) are only used for map shapes and swatches.
+ */
+:root {
+  /* Typography */
+  --nidaa-font-sans: 'Segoe UI', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, system-ui, sans-serif;
+  --nidaa-font-mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  --nidaa-text-xs: 0.75rem;
+  --nidaa-text-sm: 0.8125rem;
+  --nidaa-text-md: 0.875rem;
+  --nidaa-text-lg: 1.0625rem;
+  --nidaa-text-xl: 1.375rem;
+  --nidaa-text-2xl: 1.75rem;
+  --nidaa-weight-regular: 400;
+  --nidaa-weight-medium: 500;
+  --nidaa-weight-semibold: 600;
+  --nidaa-weight-bold: 700;
+  --nidaa-leading: 1.5;
+
+  /* Spacing (4px scale) */
+  --nidaa-space-0: 2px;
+  --nidaa-space-1: 4px;
+  --nidaa-space-2: 8px;
+  --nidaa-space-3: 12px;
+  --nidaa-space-4: 16px;
+  --nidaa-space-5: 20px;
+  --nidaa-space-6: 24px;
+  --nidaa-space-8: 32px;
+
+  /* Radii */
+  --nidaa-radius-sm: 6px;
+  --nidaa-radius-md: 10px;
+  --nidaa-radius-lg: 14px;
+  --nidaa-radius-pill: 999px;
+
+  /* Layout */
+  --nidaa-topbar-h: 60px;
+  --nidaa-drawer-w: 440px;
+  --nidaa-focus-w: 3px;
+
+  /* Surfaces and text */
+  --nidaa-bg: #eef2f6;
+  --nidaa-surface: #ffffff;
+  --nidaa-surface-2: #f7f9fb;
+  --nidaa-surface-hover: #f1f5f9;
+  --nidaa-surface-selected: #e7f3f0;
+  --nidaa-border: #e0e6ed;
+  --nidaa-border-strong: #c5cfdb;
+  --nidaa-text: #101828;
+  --nidaa-text-muted: #4f5d73;
+  --nidaa-overlay: rgba(16, 24, 40, 0.18);
+
+  /* Brand */
+  --nidaa-primary: #0b6b5d;
+  --nidaa-primary-hover: #08574b;
+  --nidaa-primary-soft: #e3f2ee;
+  --nidaa-on-primary: #ffffff;
+  --nidaa-focus: #1d4ed8;
+
+  /* Top bar */
+  --nidaa-topbar-bg: #0c3a35;
+  --nidaa-topbar-text: #ffffff;
+  --nidaa-topbar-muted: #c3dcd7;
+  --nidaa-topbar-btn: rgba(255, 255, 255, 0.12);
+  --nidaa-topbar-btn-hover: rgba(255, 255, 255, 0.22);
+  --nidaa-live: #3ddc97;
+  --nidaa-live-error: #ffb4a8;
+
+  /* Priority: marker/swatch colors, plus text-on-soft pairs for chips */
+  --nidaa-pri-urgent: #d92d20;
+  --nidaa-pri-high: #f2780c;
+  --nidaa-pri-normal: #8a94a6;
+  --nidaa-pri-urgent-text: #a3160d;
+  --nidaa-pri-urgent-soft: #fdeceb;
+  --nidaa-pri-high-text: #9a3f04;
+  --nidaa-pri-high-soft: #fff1e3;
+  --nidaa-pri-normal-text: #46546a;
+  --nidaa-pri-normal-soft: #eef1f5;
+
+  /* Report status */
+  --nidaa-st-new-text: #1d47b8;
+  --nidaa-st-new-soft: #e8effd;
+  --nidaa-st-assigned-text: #5b21b6;
+  --nidaa-st-assigned-soft: #f0eafd;
+  --nidaa-st-in_progress-text: #8a4b06;
+  --nidaa-st-in_progress-soft: #fdf2d8;
+  --nidaa-st-resolved-text: #05603a;
+  --nidaa-st-resolved-soft: #e1f5ea;
+
+  /* Feedback */
+  --nidaa-info-text: #173f8a;
+  --nidaa-info-soft: #e9f0fc;
+  --nidaa-info-border: #b9cdf3;
+  --nidaa-warn-text: #6e4300;
+  --nidaa-warn-soft: #fff5dc;
+  --nidaa-warn-border: #f1c76b;
+  --nidaa-error-text: #9b1c1c;
+  --nidaa-error-soft: #fdecec;
+  --nidaa-error-border: #f2a7a7;
+  --nidaa-success-text: #05603a;
+  --nidaa-success-soft: #e1f5ea;
+
+  /* Skeletons */
+  --nidaa-skeleton: #e3e8ef;
+  --nidaa-skeleton-shine: #f4f6f9;
+
+  /* Elevation */
+  --nidaa-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --nidaa-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --nidaa-shadow-ring: 0 0 0 4px var(--nidaa-primary-soft);
+  --nidaa-shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.18);
+
+  /* Map tiles (dark mode dims the OpenStreetMap tiles; light shows them as-is) */
+  --nidaa-map-filter: none;
+
+  /* Motion */
+  --nidaa-duration: 160ms;
+  --nidaa-duration-slow: 320ms;
+  --nidaa-highlight-duration: 4s;
+  --nidaa-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --nidaa-bg: #0e1318;
+  --nidaa-surface: #161c23;
+  --nidaa-surface-2: #1c232b;
+  --nidaa-surface-hover: #222b35;
+  --nidaa-surface-selected: #133630;
+  --nidaa-border: #2a333d;
+  --nidaa-border-strong: #3c4854;
+  --nidaa-text: #e8edf3;
+  --nidaa-text-muted: #a6b1be;
+  --nidaa-overlay: rgba(0, 0, 0, 0.45);
+
+  --nidaa-primary: #4cc2a9;
+  --nidaa-primary-hover: #6fd3bd;
+  --nidaa-primary-soft: #12332d;
+  --nidaa-on-primary: #05211b;
+  --nidaa-focus: #8ab4ff;
+
+  --nidaa-topbar-bg: #0a1f1c;
+  --nidaa-topbar-text: #ffffff;
+  --nidaa-topbar-muted: #a9cbc4;
+  --nidaa-topbar-btn: rgba(255, 255, 255, 0.1);
+  --nidaa-topbar-btn-hover: rgba(255, 255, 255, 0.2);
+
+  --nidaa-pri-urgent: #ff5b50;
+  --nidaa-pri-high: #ff9d42;
+  --nidaa-pri-normal: #9aa5b4;
+  --nidaa-pri-urgent-text: #ffb4ae;
+  --nidaa-pri-urgent-soft: #3b1613;
+  --nidaa-pri-high-text: #ffc792;
+  --nidaa-pri-high-soft: #38230f;
+  --nidaa-pri-normal-text: #c7d0da;
+  --nidaa-pri-normal-soft: #252d37;
+
+  --nidaa-st-new-text: #aac5ff;
+  --nidaa-st-new-soft: #172645;
+  --nidaa-st-assigned-text: #cfb8ff;
+  --nidaa-st-assigned-soft: #291e44;
+  --nidaa-st-in_progress-text: #ffd47e;
+  --nidaa-st-in_progress-soft: #362a0e;
+  --nidaa-st-resolved-text: #82e2b3;
+  --nidaa-st-resolved-soft: #11301f;
+
+  --nidaa-info-text: #aac5ff;
+  --nidaa-info-soft: #16233d;
+  --nidaa-info-border: #2e4776;
+  --nidaa-warn-text: #ffd47e;
+  --nidaa-warn-soft: #30260e;
+  --nidaa-warn-border: #6d5521;
+  --nidaa-error-text: #ffb4ae;
+  --nidaa-error-soft: #3b1613;
+  --nidaa-error-border: #7c2f29;
+  --nidaa-success-text: #82e2b3;
+  --nidaa-success-soft: #11301f;
+
+  --nidaa-skeleton: #252e38;
+  --nidaa-skeleton-shine: #303b47;
+
+  --nidaa-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --nidaa-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --nidaa-shadow-ring: 0 0 0 4px var(--nidaa-primary-soft);
+  --nidaa-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+
+  --nidaa-map-filter: brightness(0.72) contrast(1.15) saturate(0.7);
+
+  color-scheme: dark;
+}

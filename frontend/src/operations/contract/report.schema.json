@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "nidaa/ops/report.schema.json",
+  "title": "PROVISIONAL mirror of the NIDAA v1 report (playbook V2 p.9). Replace with contracts/ from M02 when published.",
+  "definitions": {
+    "assistance": {
+      "type": "object",
+      "required": ["original_text", "language", "arabic_text", "category", "priority", "route", "reply", "needs_review"],
+      "properties": {
+        "original_text": { "type": "string" },
+        "language": { "type": "string" },
+        "arabic_text": { "type": "string" },
+        "category": { "enum": ["lost", "mobility", "medical", "security", "other"] },
+        "priority": { "enum": ["normal", "high", "urgent"] },
+        "route": { "enum": ["visitor_support", "mobility_support", "medical_support", "security_support", "manual_review"] },
+        "reply": { "type": "string" },
+        "needs_review": { "type": "boolean" }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": ["status", "landmark_id", "landmark_name", "lat", "lng", "similarity", "source", "candidates"],
+      "properties": {
+        "status": { "enum": ["matched", "unknown"] },
+        "landmark_id": { "type": ["string", "null"] },
+        "landmark_name": { "type": ["string", "null"] },
+        "lat": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+        "lng": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+        "similarity": { "type": ["number", "null"] },
+        "source": { "enum": ["visual", "gps", "fused", "none"] },
+        "candidates": { "type": "array" }
+      },
+      "oneOf": [
+        { "properties": { "lat": { "type": "number" }, "lng": { "type": "number" } } },
+        { "properties": { "lat": { "type": "null" }, "lng": { "type": "null" } } }
+      ]
+    },
+    "report": {
+      "type": "object",
+      "required": ["id", "status", "created_at", "assistance", "location"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "status": { "enum": ["new", "assigned", "in_progress", "resolved"] },
+        "created_at": { "type": "string", "format": "date-time" },
+        "assistance": { "$ref": "#/definitions/assistance" },
+        "location": { "$ref": "#/definitions/location" }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": { "code": { "type": "string" }, "message": { "type": "string" } }
+    },
+    "envelope": {
+      "type": "object",
+      "required": ["ok", "data", "error"],
+      "properties": { "ok": { "type": "boolean" } },
+      "oneOf": [
+        { "properties": { "ok": { "const": true }, "error": { "type": "null" } } },
+        { "properties": { "ok": { "const": false }, "data": { "type": "null" }, "error": { "$ref": "#/definitions/error" } } }
+      ]
+    }
+  }
+}
