@@ -1,0 +1,18 @@
+/*
+ * OPTIONAL bridge for Member 04's operations dashboard.
+ * The dashboard reads --nidaa-* variables (frontend/src/operations/src/ui/tokens.css).
+ * Importing this file AFTER their tokens maps brand colors to the shared NIDAA design system
+ * without touching their components. Light theme only; their dark theme keeps its own values.
+ */
+@import './tokens.css';
+:root:not([data-theme='dark']) {
+  --nidaa-font-sans: var(--nd-font-latin);
+  --nidaa-primary: var(--nd-inst-700);
+  --nidaa-primary-hover: var(--nd-emerald-800);
+  --nidaa-primary-soft: #e3f1ec;
+  --nidaa-focus: var(--nd-inst-700);
+  --nidaa-topbar-bg: var(--nd-emerald-900);
+  --nidaa-bg: #F1EFE7;
+  --nidaa-surface-selected: #e3f1ec;
+}
+:root:lang(ar):not([data-theme='dark']) { --nidaa-font-sans: var(--nd-font-arabic); }

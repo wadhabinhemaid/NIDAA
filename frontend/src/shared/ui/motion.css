@@ -1,0 +1,35 @@
+/* ==========================================================================
+   NIDAA motion system — every animation states change, guides attention, or confirms an action.
+   ========================================================================== */
+
+/* Staggered entrances */
+.nd-rise { animation: nd-rise-in 720ms var(--nd-spring-soft) both; }
+.nd-fade { animation: nd-fade-in 600ms var(--nd-ease-out) both; }
+@keyframes nd-rise-in { from { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(6px); } }
+@keyframes nd-fade-in { from { opacity: 0; } }
+
+/* Page transitions (View Transitions API). Orb morphs as a shared element. */
+::view-transition-old(root) { animation: nd-vt-out 260ms var(--nd-ease-in-out) both; }
+::view-transition-new(root) { animation: nd-vt-in 520ms var(--nd-ease-out) both; }
+:root[data-nav-dir='back']::view-transition-new(root) { animation-name: nd-vt-in-back; }
+::view-transition-group(nidaa-orb) { animation-duration: 640ms; animation-timing-function: var(--nd-ease-out); }
+::view-transition-image-pair(nidaa-orb) { isolation: isolate; }
+@keyframes nd-vt-out { to { opacity: 0; transform: scale(.985); filter: blur(4px); } }
+@keyframes nd-vt-in { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } }
+@keyframes nd-vt-in-back { from { opacity: 0; transform: translateY(-14px); filter: blur(6px); } }
+
+/* Spring + magnetic buttons */
+.nd-btn { transform: translate(var(--mx, 0px), var(--my, 0px)) scale(var(--press, 1)); transition: transform var(--nd-dur-spring) var(--nd-spring), box-shadow var(--nd-dur-base) var(--nd-ease-out), background var(--nd-dur-base), opacity var(--nd-dur-base); }
+.nd-btn:active:not(:disabled) { --press: .95; transition-duration: 120ms; transform: translate(var(--mx, 0px), var(--my, 0px)) scale(.95); }
+
+/* Animated progress */
+.nd-progress { position: relative; height: 4px; border-radius: 4px; background: rgba(16,63,55,.1); overflow: hidden; }
+.nd-progress > i { position: absolute; inset: 0; transform-origin: 0 50%; background: linear-gradient(90deg, var(--nd-teal-600), var(--nd-mint-300), var(--nd-gold-400)); transform: scaleX(var(--p, 0)); transition: transform 900ms var(--nd-spring-soft); }
+[dir='rtl'] .nd-progress > i { transform-origin: 100% 50%; }
+.nd-progress--indeterminate > i { transform: none; width: 40%; animation: nd-indet 1.4s var(--nd-ease-in-out) infinite; }
+@keyframes nd-indet { from { inset-inline-start: -40%; } to { inset-inline-start: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(*) { animation: none !important; }
+  .nd-rise, .nd-fade { animation: none !important; }
+}

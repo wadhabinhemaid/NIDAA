@@ -13,6 +13,16 @@
 !frontend/src/operations/src/**
 !frontend/src/operations/contract/**
 !frontend/src/operations/fixtures/**
+!frontend/package*.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/public/
+!frontend/public/**
+!frontend/src/main.jsx
+!frontend/src/visitor/
+!frontend/src/visitor/**
+!frontend/src/shared/
+!frontend/src/shared/**
 **/node_modules/
 **/dist/
 **/.env*
