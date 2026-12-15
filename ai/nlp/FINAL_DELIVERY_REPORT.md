@@ -1,5 +1,5 @@
 # Final Delivery Report — NIDAA Member 01: AI & Language Intelligence Engine
-Date: 2026-12-15 · Module: `ai/nlp/` · Version 1.0.0 · Prompt `assistance-system-v1.6`
+Date: 2026-12-15, updated 2026-12-16 · Module: `ai/nlp/` · Version 1.0.0 · Prompt `assistance-system-v1.6`
 
 ## 1. Executive summary
 A working multilingual intelligence engine. `analyze_assistance` takes text or audio and returns the exact
@@ -28,7 +28,7 @@ clarification, reply) between deterministic stages:
 * Contracts: `contracts/assistance.schema.json` (provisional), 5 category fixtures + 2 error fixtures, `build_fixtures.py`.
 * Evaluation: `evaluation/` — 3 datasets (30 / 98 / 42), 2 lock files, `evaluate.py`, `metrics.py`, `audio_eval.py`,
   `calibrate_gate.py`, `connectivity.py`, `scenarios.py`, and `results/`.
-* Tests: `tests/` — 96 tests.
+* Tests: `tests/` — 101 tests.
 * Docs: 8 markdown files. Dependencies: `requirements.txt`.
 
 ## 4. Evaluation (live; details in AI_EVALUATION.md)
@@ -58,7 +58,7 @@ Speech (24 synthetic held-out clips):
 | 10 dB noise | — | — | 75% asked to repeat; safe outcome 92% (baseline before the gate: 42%) |
 
 ## 5. Testing
-* **Deterministic tests:** 96 executed, 96 passed, 0 failed, 0 skipped, 0 blocked.
+* **Deterministic tests:** 101 executed, 101 passed, 0 failed, 0 skipped, 0 blocked.
 * **Live:** connectivity check passed, 7/7 required scenarios passed, plus 9 extra scenarios including real
   auth/timeout/outage failures. Every evaluation run had 0 API errors.
 
@@ -96,11 +96,11 @@ See JUDGING_ALIGNMENT.md. The safety work is measured, not just claimed:
 | No fabricated locations | PASS | validator + test; 0 coordinates in live replies |
 | No fabricated emergency dispatch | PASS | validator + tests; prompt rule |
 | No API key exposed | PASS | 286-file scan, 0 matches; redaction tests |
-| Shared API contracts preserved | PASS (against Playbook V2); BLOCKED vs `contracts/openapi.yaml` (file missing) | contract tests |
-| Member 02 can integrate the function | PASS (documented + example); real integration NOT TESTED | API_INTEGRATION.md |
+| Shared API contracts preserved | PASS (Playbook V2 and the team's `contracts/schemas/assistance.json`) | contract tests; backend strict validation test |
+| Member 02 can integrate the function | PASS: live through `POST /api/v1/assistance/analyze` (2026-12-15/16); unclear audio reaches the visitor as 422 with guidance | API_INTEGRATION.md; tests/test_integration.py |
 | Actual evaluation results documented | PASS | results/ + AI_EVALUATION.md |
 | Five Member 01 outcomes delivered | PASS (01 input · 02 translation/reply · 03 classification/priority · 04 integration · 05 evaluation) | this report |
-| Review-ready Git branch / PR | BLOCKED | git not installed; workspace is not a repository |
+| Review-ready Git branch / PR | PASS | wadhabinhemaid/NIDAA PR #3 (module) and PR #4 (Docker + CI) merged into main; CI green |
 
 ## 9. Limitations
 See KNOWN_LIMITATIONS.md. The most important:
@@ -114,8 +114,8 @@ See KNOWN_LIMITATIONS.md. The most important:
 1. Confirm 911 for Madinah on an official source (or keep 997 only).
 2. Have fluent ar/tr/ur/id reviewers re-label the held-out and fresh sets and review translations.
 3. Record consented real voice samples (with crowd noise) and recalibrate `NIDAA_STT_MIN_AVG_LOGPROB`.
-4. Integrate with Member 02's backend: approve the error codes and replace the provisional schema.
-5. Put the module under git: install git, create the feature branch `feature/m01-ai-nlp`, and open a PR.
+4. Decide whether "a man has been following me and I am afraid" should be urgent (currently high).
+5. Build and run the Docker image once with `compose.openai.yaml` (Docker was not available on the M01 machine).
 6. Tune the priority boundaries for fever and diarrhoea on a new dev set.
 
 ## Run

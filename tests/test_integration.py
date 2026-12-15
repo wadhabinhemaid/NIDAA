@@ -77,6 +77,31 @@ def test_audio_photo_to_operations_and_back(providers):
     assert client.get(url, headers=visitor).json()["data"]["status"] == "assigned"
 
 
+def test_visitor_input_error_message_reaches_visitor(providers):
+    """ai.nlp rejects unclear audio with a 4xx error whose message tells the visitor to record
+    again, with emergency numbers. It must arrive as 422, not as a generic 503."""
+    client, nlp, vision = providers
+
+    class Unclear(Exception):
+        code, http_status = "AUDIO_UNINTELLIGIBLE", 422
+
+        def __init__(self, message):
+            super().__init__(message)
+            self.message = message
+
+    message = "لم يكن التسجيل واضحًا. أعد التسجيل. اتصل بالرقم 911 أو بالإسعاف 997."
+
+    def unclear(**kwargs):
+        raise Unclear(message)
+
+    nlp.analyze_assistance = unclear
+    for url, files in ((API + "/assistance/analyze", {}), (API + "/reports", {"image": photo()})):
+        result = client.post(url, data={"language": "ar", "text": "x"}, files=files)
+        assert result.status_code == 422
+        assert result.json()["error"] == {"code": "INVALID_INPUT", "message": message}
+    assert client.get(API + "/reports", headers=STAFF).json()["data"] == []
+
+
 @pytest.mark.parametrize("failure", ["timeout", "schema", "exception", "gps", "missing"])
 def test_failed_analysis_never_saves_partial_report(providers, monkeypatch, failure):
     client, nlp, vision = providers
