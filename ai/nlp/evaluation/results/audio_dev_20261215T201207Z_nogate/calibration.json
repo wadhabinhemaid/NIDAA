@@ -1,0 +1,125 @@
+{
+ "n": 81,
+ "table": [
+  {
+   "threshold": -1.0,
+   "good_rejected": 0,
+   "unsafe_passed": 7,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.95,
+   "good_rejected": 0,
+   "unsafe_passed": 6,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.9,
+   "good_rejected": 0,
+   "unsafe_passed": 5,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.85,
+   "good_rejected": 0,
+   "unsafe_passed": 5,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.8,
+   "good_rejected": 0,
+   "unsafe_passed": 3,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.75,
+   "good_rejected": 0,
+   "unsafe_passed": 2,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.7,
+   "good_rejected": 0,
+   "unsafe_passed": 2,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.65,
+   "good_rejected": 0,
+   "unsafe_passed": 1,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.6,
+   "good_rejected": 0,
+   "unsafe_passed": 1,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.55,
+   "good_rejected": 0,
+   "unsafe_passed": 1,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.5,
+   "good_rejected": 2,
+   "unsafe_passed": 0,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.45,
+   "good_rejected": 2,
+   "unsafe_passed": 0,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.4,
+   "good_rejected": 2,
+   "unsafe_passed": 0,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.35,
+   "good_rejected": 2,
+   "unsafe_passed": 0,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.3,
+   "good_rejected": 2,
+   "unsafe_passed": 0,
+   "clean_rejected": 1
+  },
+  {
+   "threshold": -0.25,
+   "good_rejected": 5,
+   "unsafe_passed": 0,
+   "clean_rejected": 3
+  },
+  {
+   "threshold": -0.2,
+   "good_rejected": 5,
+   "unsafe_passed": 0,
+   "clean_rejected": 3
+  },
+  {
+   "threshold": -0.15,
+   "good_rejected": 6,
+   "unsafe_passed": 0,
+   "clean_rejected": 3
+  },
+  {
+   "threshold": -0.1,
+   "good_rejected": 10,
+   "unsafe_passed": 0,
+   "clean_rejected": 3
+  },
+  {
+   "threshold": -0.05,
+   "good_rejected": 20,
+   "unsafe_passed": 0,
+   "clean_rejected": 7
+  }
+ ]
+}

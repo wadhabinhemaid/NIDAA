@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "transcription_model": "gpt-4o-transcribe",
+    "tts_model": "gpt-4o-mini-tts",
+    "text_model": "gpt-5.4-mini",
+    "audio_source": "SYNTHETIC OpenAI TTS (not real speakers)",
+    "noise": "white noise, ~10 dB SNR"
+  },
+  "summary": {
+    "clean/ar": {
+      "n": 8,
+      "ok": 8,
+      "wer_mean": 0.112,
+      "cer_mean": 0.0455,
+      "language_id_accuracy": 1.0,
+      "category_accuracy": 1.0,
+      "priority_accuracy": 1.0,
+      "urgent_recall": 1.0,
+      "latency_ms_median": 2620.1,
+      "errors": []
+    },
+    "clean/en": {
+      "n": 8,
+      "ok": 8,
+      "wer_mean": 0.0,
+      "cer_mean": 0.0,
+      "language_id_accuracy": 1.0,
+      "category_accuracy": 1.0,
+      "priority_accuracy": 1.0,
+      "urgent_recall": 1.0,
+      "latency_ms_median": 2858.8,
+      "errors": []
+    },
+    "clean/tr": {
+      "n": 8,
+      "ok": 8,
+      "wer_mean": 0.0417,
+      "cer_mean": 0.0157,
+      "language_id_accuracy": 1.0,
+      "category_accuracy": 0.875,
+      "priority_accuracy": 1.0,
+      "urgent_recall": 1.0,
+      "latency_ms_median": 3031.3,
+      "errors": []
+    },
+    "clean/all": {
+      "n": 24,
+      "ok": 24,
+      "wer_mean": 0.0512,
+      "cer_mean": 0.0204,
+      "language_id_accuracy": 1.0,
+      "category_accuracy": 0.9583,
+      "priority_accuracy": 1.0,
+      "urgent_recall": 1.0,
+      "latency_ms_median": 2863.7,
+      "errors": []
+    },
+    "noisy/ar": {
+      "n": 8,
+      "ok": 8,
+      "wer_mean": 0.8099,
+      "cer_mean": 0.5479,
+      "language_id_accuracy": 1.0,
+      "category_accuracy": 0.5,
+      "priority_accuracy": 0.625,
+      "urgent_recall": 0.0,
+      "latency_ms_median": 3045.5,
+      "errors": []
+    },
+    "noisy/en": {
+      "n": 8,
+      "ok": 8,
+      "wer_mean": 0.4639,
+      "cer_mean": 0.424,
+      "language_id_accuracy": 0.75,
+      "category_accuracy": 0.625,
+      "priority_accuracy": 0.875,
+      "urgent_recall": 0.0,
+      "latency_ms_median": 2800.9,
+      "errors": []
+    },
+    "noisy/tr": {
+      "n": 8,
+      "ok": 8,
+      "wer_mean": 1.0,
+      "cer_mean": 0.8729,
+      "language_id_accuracy": 0.125,
+      "category_accuracy": 0.125,
+      "priority_accuracy": 0.625,
+      "urgent_recall": 0.0,
+      "latency_ms_median": 2652.3,
+      "errors": []
+    },
+    "noisy/all": {
+      "n": 24,
+      "ok": 24,
+      "wer_mean": 0.7579,
+      "cer_mean": 0.6149,
+      "language_id_accuracy": 0.625,
+      "category_accuracy": 0.4167,
+      "priority_accuracy": 0.7083,
+      "urgent_recall": 0.0,
+      "latency_ms_median": 2796.0,
+      "errors": []
+    }
+  }
+}
