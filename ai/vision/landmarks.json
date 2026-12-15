@@ -1,0 +1,95 @@
+{
+  "_note": "Start with 5 landmarks, expand to 10-20 after matching works. Coordinates are WGS84, taken from Wikidata property P625 (point coordinate of the site, approximate). Glance at each on OpenStreetMap; set coords_verified=false if a point looks wrong. build_index refuses unverified entries unless --allow-unverified is passed (dev only).",
+  "landmarks": [
+    {
+      "id": "masjid_nabawi",
+      "name_ar": "المسجد النبوي",
+      "name_en": "Al-Masjid an-Nabawi",
+      "lat": 24.468333,
+      "lng": 39.610833,
+      "coords_source": "Wikidata Q486080 P625",
+      "coords_verified": true
+    },
+    {
+      "id": "quba_mosque",
+      "name_ar": "مسجد قباء",
+      "name_en": "Quba Mosque",
+      "lat": 24.439167,
+      "lng": 39.617222,
+      "coords_source": "Wikidata Q276569 P625",
+      "coords_verified": true
+    },
+    {
+      "id": "qiblatayn_mosque",
+      "name_ar": "مسجد القبلتين",
+      "name_en": "Masjid al-Qiblatayn",
+      "lat": 24.4841,
+      "lng": 39.5789,
+      "coords_source": "Wikidata Q2334553 P625",
+      "coords_verified": true
+    },
+    {
+      "id": "mount_uhud",
+      "name_ar": "جبل أحد",
+      "name_en": "Mount Uhud",
+      "lat": 24.510278,
+      "lng": 39.613889,
+      "coords_source": "Wikidata Q1436040 P625 (mountain point; the martyrs' site is ~1 km south)",
+      "coords_verified": true
+    },
+    {
+      "id": "baqi_cemetery",
+      "name_ar": "بقيع الغرقد",
+      "name_en": "Al-Baqi Cemetery",
+      "lat": 24.466944,
+      "lng": 39.616389,
+      "coords_source": "Wikidata Q154204 P625",
+      "coords_verified": true
+    },
+    {
+      "id": "miqat_mosque",
+      "name_ar": "مسجد الميقات (ذو الحليفة)",
+      "name_en": "Miqat Mosque (Dhul Hulaifah)",
+      "lat": 24.413611,
+      "lng": 39.542778,
+      "coords_source": "Wikidata Q6783320 P625",
+      "coords_verified": true
+    },
+    {
+      "id": "sayyid_shuhada_mosque",
+      "name_ar": "مسجد سيد الشهداء",
+      "name_en": "Sayyid al-Shuhada Mosque",
+      "lat": 24.503517,
+      "lng": 39.612717,
+      "coords_source": "Wikidata Q79354137 P625",
+      "coords_verified": true
+    },
+    {
+      "id": "ghamama_mosque",
+      "name_ar": "مسجد الغمامة",
+      "name_en": "Al-Ghamama Mosque",
+      "lat": 24.465833,
+      "lng": 39.606944,
+      "coords_source": "Wikidata Q12242769 P625",
+      "coords_verified": true
+    },
+    {
+      "id": "seven_mosques",
+      "name_ar": "المساجد السبعة (الخندق)",
+      "name_en": "The Seven Mosques",
+      "lat": 24.476747,
+      "lng": 39.595808,
+      "coords_source": "Wikidata Q12192912 P625",
+      "coords_verified": true
+    },
+    {
+      "id": "jumuah_mosque",
+      "name_ar": "مسجد الجمعة",
+      "name_en": "Al-Jumu'ah Mosque",
+      "lat": 24.445494,
+      "lng": 39.615217,
+      "coords_source": "Wikidata Q14921963 P625",
+      "coords_verified": true
+    }
+  ]
+}
