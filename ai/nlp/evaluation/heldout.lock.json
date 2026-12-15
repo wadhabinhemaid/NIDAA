@@ -1,0 +1,7 @@
+{
+    "note":  "Frozen before any live evaluation. Do not edit; tuning on this set invalidates it. Use a fresh set for further optimisation.",
+    "sha256":  "1f492e518d19d0729072f1e13d44321b01ecdea15796490ad7c01c727bc935aa",
+    "file":  "heldout.jsonl",
+    "items":  98,
+    "frozen_at_utc":  "2026-12-15T19:57:18Z"
+}

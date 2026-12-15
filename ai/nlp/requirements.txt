@@ -1,0 +1,8 @@
+﻿# Member 01 (ai/nlp) runtime + test dependencies. Verified with Python 3.11.15 on 2026-12-15.
+openai==3.69.1
+pydantic==2.14.4
+python-dotenv==1.2.4
+pytest==9.2.0
+# evaluation only
+jiwer==4.0.0
+matplotlib==3.11.2

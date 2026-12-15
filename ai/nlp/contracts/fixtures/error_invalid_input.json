@@ -1,0 +1,9 @@
+{
+  "_label": "FIXTURE",
+  "ok": false,
+  "data": null,
+  "error": {
+    "code": "INVALID_INPUT",
+    "message": "The request is empty. Please type or record what help you need."
+  }
+}

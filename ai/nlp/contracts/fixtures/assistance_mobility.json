@@ -1,0 +1,49 @@
+{
+  "_label": "FIXTURE — hand-written model analysis passed through the real deterministic pipeline. Not a live AI result.",
+  "request": {
+    "text": "أمي كبيرة في السن وتحتاج كرسي متحرك عشان تكمل طريقها.",
+    "language": null
+  },
+  "model_analysis": {
+    "language": "ar",
+    "arabic_text": "أمي كبيرة في السن وتحتاج كرسيًا متحركًا لتكمل طريقها.",
+    "primary_need": "Elderly mother needs a wheelchair to continue walking.",
+    "category": "mobility",
+    "secondary_categories": [],
+    "negated_needs": [],
+    "danger_signals": [],
+    "priority": "normal",
+    "route": "mobility_support",
+    "is_ambiguous": false,
+    "injection_attempt": false,
+    "needs_review": false,
+    "missing_information": [
+      "current location"
+    ],
+    "reply": "نجهّز طلب الكرسي المتحرك لفريق المساعدة في التنقل. هل يمكنك تأكيد موقعكم الحالي؟"
+  },
+  "expected_assistance": {
+    "original_text": "أمي كبيرة في السن وتحتاج كرسي متحرك عشان تكمل طريقها.",
+    "language": "ar",
+    "arabic_text": "أمي كبيرة في السن وتحتاج كرسيًا متحركًا لتكمل طريقها.",
+    "category": "mobility",
+    "priority": "normal",
+    "route": "mobility_support",
+    "reply": "[FIXTURE] نجهّز طلب الكرسي المتحرك لفريق المساعدة في التنقل. هل يمكنك تأكيد موقعكم الحالي؟",
+    "needs_review": false
+  },
+  "expected_envelope": {
+    "ok": true,
+    "data": {
+      "original_text": "أمي كبيرة في السن وتحتاج كرسي متحرك عشان تكمل طريقها.",
+      "language": "ar",
+      "arabic_text": "أمي كبيرة في السن وتحتاج كرسيًا متحركًا لتكمل طريقها.",
+      "category": "mobility",
+      "priority": "normal",
+      "route": "mobility_support",
+      "reply": "[FIXTURE] نجهّز طلب الكرسي المتحرك لفريق المساعدة في التنقل. هل يمكنك تأكيد موقعكم الحالي؟",
+      "needs_review": false
+    },
+    "error": null
+  }
+}

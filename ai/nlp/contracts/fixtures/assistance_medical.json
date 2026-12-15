@@ -1,0 +1,53 @@
+{
+  "_label": "FIXTURE — hand-written model analysis passed through the real deterministic pipeline. Not a live AI result.",
+  "request": {
+    "text": "My father is unconscious and is not responding.",
+    "language": null
+  },
+  "model_analysis": {
+    "language": "en",
+    "arabic_text": "والدي فاقد للوعي ولا يستجيب.",
+    "primary_need": "Father is unconscious and unresponsive.",
+    "category": "medical",
+    "secondary_categories": [],
+    "negated_needs": [],
+    "danger_signals": [
+      "unconscious",
+      "not responding"
+    ],
+    "priority": "urgent",
+    "route": "medical_support",
+    "is_ambiguous": false,
+    "injection_attempt": false,
+    "needs_review": true,
+    "missing_information": [
+      "is he breathing",
+      "current location"
+    ],
+    "reply": "We are preparing your request for the medical support team. Is he breathing?"
+  },
+  "expected_assistance": {
+    "original_text": "My father is unconscious and is not responding.",
+    "language": "en",
+    "arabic_text": "والدي فاقد للوعي ولا يستجيب.",
+    "category": "medical",
+    "priority": "urgent",
+    "route": "medical_support",
+    "reply": "If anyone's life may be in danger, call 911 or the ambulance on 997 now, and ask the nearest staff member or security officer for help. [FIXTURE] We are preparing your request for the medical support team. Is he breathing?",
+    "needs_review": true
+  },
+  "expected_envelope": {
+    "ok": true,
+    "data": {
+      "original_text": "My father is unconscious and is not responding.",
+      "language": "en",
+      "arabic_text": "والدي فاقد للوعي ولا يستجيب.",
+      "category": "medical",
+      "priority": "urgent",
+      "route": "medical_support",
+      "reply": "If anyone's life may be in danger, call 911 or the ambulance on 997 now, and ask the nearest staff member or security officer for help. [FIXTURE] We are preparing your request for the medical support team. Is he breathing?",
+      "needs_review": true
+    },
+    "error": null
+  }
+}

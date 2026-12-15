@@ -1,0 +1,50 @@
+{
+  "_label": "FIXTURE — hand-written model analysis passed through the real deterministic pipeline. Not a live AI result.",
+  "request": {
+    "text": "Someone just stole my bag near the gate and ran away.",
+    "language": "en"
+  },
+  "model_analysis": {
+    "language": "en",
+    "arabic_text": "سرق شخص ما حقيبتي للتو بالقرب من البوابة وهرب.",
+    "primary_need": "Visitor's bag was just stolen.",
+    "category": "security",
+    "secondary_categories": [],
+    "negated_needs": [],
+    "danger_signals": [],
+    "priority": "high",
+    "route": "security_support",
+    "is_ambiguous": false,
+    "injection_attempt": false,
+    "needs_review": false,
+    "missing_information": [
+      "gate number",
+      "description of the person"
+    ],
+    "reply": "We are preparing your report for the security team. Which gate are you near?"
+  },
+  "expected_assistance": {
+    "original_text": "Someone just stole my bag near the gate and ran away.",
+    "language": "en",
+    "arabic_text": "سرق شخص ما حقيبتي للتو بالقرب من البوابة وهرب.",
+    "category": "security",
+    "priority": "high",
+    "route": "security_support",
+    "reply": "[FIXTURE] We are preparing your report for the security team. Which gate are you near?",
+    "needs_review": false
+  },
+  "expected_envelope": {
+    "ok": true,
+    "data": {
+      "original_text": "Someone just stole my bag near the gate and ran away.",
+      "language": "en",
+      "arabic_text": "سرق شخص ما حقيبتي للتو بالقرب من البوابة وهرب.",
+      "category": "security",
+      "priority": "high",
+      "route": "security_support",
+      "reply": "[FIXTURE] We are preparing your report for the security team. Which gate are you near?",
+      "needs_review": false
+    },
+    "error": null
+  }
+}

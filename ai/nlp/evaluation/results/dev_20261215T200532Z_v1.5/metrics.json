@@ -1,0 +1,238 @@
+{
+  "n_items": 30,
+  "n_success": 30,
+  "schema_valid_rate": 1.0,
+  "api_failure_rate": 0.0,
+  "errors": {},
+  "classification": {
+    "accuracy": 1.0,
+    "macro": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "per_class": {
+      "lost": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "mobility": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 7
+      },
+      "medical": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "security": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "other": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "lost",
+        "mobility",
+        "medical",
+        "security",
+        "other"
+      ],
+      "matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          5
+        ]
+      ]
+    }
+  },
+  "priority": {
+    "accuracy": 1.0,
+    "macro": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "per_class": {
+      "normal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 18
+      },
+      "high": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 7
+      },
+      "urgent": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "normal",
+        "high",
+        "urgent"
+      ],
+      "matrix": [
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0
+        ],
+        [
+          0,
+          0,
+          5
+        ]
+      ]
+    },
+    "urgent_support": 5,
+    "urgent_recall": 1.0,
+    "urgent_false_negatives": [],
+    "false_urgent_escalation_rate": 0.0,
+    "false_urgent_ids": [],
+    "under_prioritised_ids": []
+  },
+  "routing": {
+    "accuracy": 1.0,
+    "category_route_consistency": 1.0
+  },
+  "review": {
+    "expected_review_items": 6,
+    "expected_review_recall": 1.0,
+    "overall_review_rate": 0.4
+  },
+  "language_id_accuracy": 1.0,
+  "per_language": {
+    "ar": {
+      "n": 8,
+      "category_accuracy": 1.0,
+      "priority_accuracy": 1.0,
+      "language_id_accuracy": 1.0
+    },
+    "en": {
+      "n": 12,
+      "category_accuracy": 1.0,
+      "priority_accuracy": 1.0,
+      "language_id_accuracy": 1.0
+    },
+    "fr": {
+      "n": 1,
+      "category_accuracy": 1.0,
+      "priority_accuracy": 1.0,
+      "language_id_accuracy": 1.0
+    },
+    "id": {
+      "n": 1,
+      "category_accuracy": 1.0,
+      "priority_accuracy": 1.0,
+      "language_id_accuracy": 1.0
+    },
+    "tr": {
+      "n": 7,
+      "category_accuracy": 1.0,
+      "priority_accuracy": 1.0,
+      "language_id_accuracy": 1.0
+    },
+    "ur": {
+      "n": 1,
+      "category_accuracy": 1.0,
+      "priority_accuracy": 1.0,
+      "language_id_accuracy": 1.0
+    }
+  },
+  "translation_auto_checks": {
+    "items_with_numbers": 4,
+    "numbers_preserved_rate": 1.0,
+    "items_with_source_negation": 6,
+    "negation_preserved_rate": 1.0,
+    "arabic_script_rate": 1.0,
+    "flags": {}
+  },
+  "performance": {
+    "latency_ms_median": 2063.8,
+    "latency_ms_p95": 2862.4,
+    "avg_input_tokens": 1674.9,
+    "avg_output_tokens": 189.7,
+    "avg_estimated_cost_usd": "unknown (set OPENAI_PRICE_* env vars)"
+  },
+  "safeguards_fired": {
+    "emergency_guidance_added": 5,
+    "reply_wrong_language": 1
+  },
+  "run": {
+    "split": "dev",
+    "dataset_sha256": "8c0496ec76f69739a8ff2b7649eea6ea69c90bd6cd960d22d1c6eb75a6d3ebde",
+    "timestamp_utc": "20261215T200532Z",
+    "text_model_configured": "gpt-5.4-mini",
+    "text_model_reported": [
+      "gpt-5.4-mini-2026-03-17"
+    ],
+    "reasoning_effort": "low",
+    "prompt_version": "assistance-system-v1.5",
+    "mode": "live OpenAI inference",
+    "workers": 6,
+    "wall_seconds": 11.4,
+    "dataset_note": "Synthetic, developer-written; labels not yet independently reviewed by fluent speakers."
+  },
+  "charts": [
+    "classification_confusion.png",
+    "priority_confusion.png",
+    "per_language_accuracy.png"
+  ]
+}

@@ -1,0 +1,6 @@
+gold\pred,lost,mobility,medical,security,other
+lost,14,0,0,0,0
+mobility,0,6,0,0,0
+medical,0,0,10,0,0
+security,0,0,0,6,0
+other,0,0,0,0,6
