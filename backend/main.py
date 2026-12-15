@@ -18,7 +18,7 @@ from fastapi.security import HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as HTTPError
 
-from .analysis import assistance, engine, fixtures, location, position, request_input
+from .analysis import assistance, provider_status, fixtures, location, position, request_input, sample_language
 from .models import Assistance, Created, Failure, Health, Location, Report, Success, Update
 
 load_dotenv()
@@ -75,6 +75,8 @@ async def response_headers(request: Request, call_next):
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
     if fixtures():
         response.headers["X-NIDAA-Mode"] = "fixture"
+    elif sample_language():
+        response.headers["X-NIDAA-Mode"] = "language-fixture"
     return response
 
 
@@ -98,7 +100,7 @@ async def failure(request, exc):
 
 def database():
     path = os.getenv("DB_PATH", "nidaa.db")
-    if fixtures():
+    if fixtures() or sample_language():
         path += ".fixture.db"
     with closing(sqlite3.connect(path, check_same_thread=False)) as db:
         db.execute("""CREATE TABLE IF NOT EXISTS reports (
@@ -126,10 +128,9 @@ def staff(value=Depends(token)):
 async def health(db=Depends(database)):
     async def state(kind):
         try:
-            fn = await asyncio.wait_for(asyncio.to_thread(engine, kind), timeout=2)
+            return await asyncio.wait_for(asyncio.to_thread(provider_status, kind), timeout=2)
         except TimeoutError:
             return "unavailable"
-        return "loaded" if callable(fn) else fn or "unavailable"
     db.execute("SELECT 1")
     language, vision = await asyncio.gather(state("assistance"), state("location"))
     return Success(data=Health(database="ok", language=language,

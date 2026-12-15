@@ -19,6 +19,43 @@ API = "/api/v1"
 STAFF = {"Authorization": "Bearer integration-test"}
 
 
+def test_team_language_and_gps_to_staff(tmp_path, monkeypatch):
+    """Real M01 fixture provider and M05 GPS, with no network or model download."""
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "team.db"))
+    monkeypatch.setenv("STAFF_TOKEN", "integration-test")
+    monkeypatch.setenv("USE_FIXTURES", "false")
+    monkeypatch.setenv("AI_PROVIDER", "fixture")
+    monkeypatch.setenv("DEMO_MODE", "true")
+    data = json.loads(Path("ai/nlp/contracts/fixtures/assistance_lost.json")
+                      .read_text(encoding="utf8"))["request"]
+    with TestClient(app) as client:
+        reply = client.post(API + "/reports", data=dict(data, language="tr", lat=0, lng=0))
+        assert reply.status_code == 201
+        assert reply.headers["X-NIDAA-Mode"] == "language-fixture"
+        report = reply.json()["data"]
+        assert report["assistance"]["category"] == "lost"
+        assert report["assistance"]["language"] == "tr"
+        assert report["location"]["source"] == "gps"
+        assert report["location"]["status"] == "unknown"
+        report.pop("tracking_token")
+        assert client.get(API + "/reports", headers=STAFF).json()["data"] == [report]
+        monkeypatch.setenv("AI_PROVIDER", "openai")
+        assert client.get(API + "/reports", headers=STAFF).json()["data"] == []
+
+
+def test_team_input_error_is_not_outage(providers):
+    from ai.vision.engine import VisionInputError
+    client, _, vision = providers
+
+    def invalid(**kwargs):
+        raise VisionInputError("private details")
+
+    vision.analyze_location = invalid
+    response = client.post(API + "/location/analyze", files={"image": photo()})
+    assert response.status_code == 422
+    assert "private details" not in response.text
+
+
 def sample(name):
     path = Path("contracts/fixtures") / f"{name}.fixture.json"
     return json.loads(path.read_text(encoding="utf8"))["data"]

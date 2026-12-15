@@ -28,9 +28,11 @@ def validate_environment():
     if mode == "production":
         if not path.resolve().is_relative_to(Path("/data").resolve()) or not os.path.ismount("/data"):
             raise SystemExit("Production requires a dedicated /data mount")
-        from .analysis import engine
-        if not all(callable(engine(kind)) for kind in ("assistance", "location")):
+        from .analysis import provider_status
+        if provider_status("assistance") != "loaded":
             raise SystemExit("Required providers are unavailable")
+        from ai.vision.engine import get_engine
+        get_engine()
     if os.getenv("USE_FIXTURES", "false").lower() not in {"true", "false"}:
         raise SystemExit("USE_FIXTURES must be true or false")
 
