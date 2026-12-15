@@ -1,0 +1,6 @@
+# Team members' own photos stay local (internal testing only).
+data/**/user_*
+# Old ViT-B/32 index kept only as a local fallback.
+data/index_b32.npz
+# Raw per-image eval dumps; the .md summaries are committed as evidence.
+reports/*.json
