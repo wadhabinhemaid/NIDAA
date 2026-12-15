@@ -1,0 +1,4 @@
+# Member 01 (ai/nlp) runtime dependencies only: what the server image and CI need.
+# pydantic and python-dotenv are already pinned in backend/requirements.txt at the same versions.
+# Evaluation-only packages (jiwer, matplotlib) stay in requirements.txt.
+openai==3.69.1

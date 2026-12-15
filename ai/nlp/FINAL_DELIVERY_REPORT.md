@@ -28,7 +28,7 @@ clarification, reply) between deterministic stages:
 * Contracts: `contracts/assistance.schema.json` (provisional), 5 category fixtures + 2 error fixtures, `build_fixtures.py`.
 * Evaluation: `evaluation/` — 3 datasets (30 / 98 / 42), 2 lock files, `evaluate.py`, `metrics.py`, `audio_eval.py`,
   `calibrate_gate.py`, `connectivity.py`, `scenarios.py`, and `results/`.
-* Tests: `tests/` — 93 tests.
+* Tests: `tests/` — 96 tests.
 * Docs: 8 markdown files. Dependencies: `requirements.txt`.
 
 ## 4. Evaluation (live; details in AI_EVALUATION.md)
@@ -58,7 +58,7 @@ Speech (24 synthetic held-out clips):
 | 10 dB noise | — | — | 75% asked to repeat; safe outcome 92% (baseline before the gate: 42%) |
 
 ## 5. Testing
-* **Deterministic tests:** 93 executed, 93 passed, 0 failed, 0 skipped, 0 blocked.
+* **Deterministic tests:** 96 executed, 96 passed, 0 failed, 0 skipped, 0 blocked.
 * **Live:** connectivity check passed, 7/7 required scenarios passed, plus 9 extra scenarios including real
   auth/timeout/outage failures. Every evaluation run had 0 API errors.
 

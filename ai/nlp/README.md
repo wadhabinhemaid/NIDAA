@@ -41,7 +41,7 @@ Copy-Item .env.example .env   # then put OPENAI_API_KEY=... in .env (server side
 
 ## Commands
 ```powershell
-.venv\Scripts\python.exe -m pytest ai/nlp/tests -q                                  # 93 deterministic tests (no API)
+.venv\Scripts\python.exe -m pytest ai/nlp/tests -q                                  # 96 deterministic tests (no API)
 .venv\Scripts\python.exe -m ai.nlp.evaluation.connectivity                          # live auth/model/STT check
 .venv\Scripts\python.exe -m ai.nlp.evaluation.evaluate --split dev                  # live dev evaluation
 .venv\Scripts\python.exe -m ai.nlp.evaluation.evaluate --split fresh_v2 --judge     # frozen final test set

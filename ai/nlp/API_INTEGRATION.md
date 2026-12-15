@@ -29,8 +29,17 @@ analyze_assistance(
   accepts it (strict mode rejects an instance of another Pydantic class). Verified live through
   `POST /api/v1/assistance/analyze` on 2026-12-15 (tr lost / ar urgent medical / en injection → 200).
 * The backend calls it as `analyze_assistance(language=..., text=..., audio=...)`; that matches this signature.
-* Install `ai/nlp/requirements.txt` (mainly `openai`) next to `backend/requirements.txt`, and set
-  `OPENAI_API_KEY`; otherwise `/health` reports `language: unavailable` and the endpoint returns 503.
+* Runtime dependency: `ai/nlp/requirements-runtime.txt` (`openai`). The Dockerfile and backend CI install it
+  next to `backend/requirements.txt`. Without it `/health` reports `language: unavailable` and the endpoint returns 503.
+* Key: `OPENAI_API_KEY`, or `OPENAI_API_KEY_FILE` (path to a file holding the key, like `STAFF_TOKEN_FILE`). Set one, not both.
+* Docker with the real engine (key file kept outside the project, like the staff token):
+  ```powershell
+  $env:NIDAA_OPENAI_KEY_FILE = Join-Path $env:LOCALAPPDATA 'NIDAA\secrets\openai.txt'   # file contains only the key
+  docker compose -f compose.yaml -f compose.openai.yaml up --build -d --wait
+  ```
+  `compose.openai.yaml` sets `OPENAI_TIMEOUT_SECONDS=8` and `OPENAI_MAX_RETRIES=1` so the engine fails cleanly
+  inside the backend's 15 s limit. Plain `compose.yaml` alone still works with `USE_FIXTURES=true` and no key.
+* Text limit is 4000 characters, the same as the backend's form validation.
 * **Synchronous.** For FastAPI use `await analyze_assistance_async(...)` (runs in a worker thread;
   an in-flight OpenAI call is bounded by `OPENAI_TIMEOUT_SECONDS`).
 * `language` (input) = UI/visitor preference → reply language and transcription hint.
