@@ -9,9 +9,13 @@ from __future__ import annotations
 
 import io
 
-import numpy as np
 import pytest
-from PIL import Image
+
+# The vision engine needs numpy (see ai/vision/requirements.txt). Backend CI only
+# installs backend/requirements.txt, so skip visibly instead of failing collection.
+np = pytest.importorskip("numpy", reason="numpy not installed: pip install -r ai/vision/requirements.txt")
+
+from PIL import Image  # noqa: E402
 
 from ai.vision.config import LANDMARKS_PATH, VisionConfig
 from ai.vision.embedder import l2_normalize
