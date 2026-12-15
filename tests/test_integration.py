@@ -1,0 +1,116 @@
+"""M02 integration tests. All AI outputs and browser assets are test doubles."""
+import asyncio
+import io
+import json
+import sys
+import wave
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from backend import analysis
+from backend.main import app, mount_site
+
+API = "/api/v1"
+STAFF = {"Authorization": "Bearer integration-test"}
+
+
+def sample(name):
+    path = Path("contracts/fixtures") / f"{name}.fixture.json"
+    return json.loads(path.read_text(encoding="utf8"))["data"]
+
+
+def photo():
+    stream = io.BytesIO()
+    Image.new("RGB", (3, 3)).save(stream, "PNG")
+    return ("test.png", stream.getvalue(), "image/png")
+
+
+@pytest.fixture
+def providers(monkeypatch, tmp_path):
+    monkeypatch.setenv("USE_FIXTURES", "false")
+    monkeypatch.setenv("STAFF_TOKEN", "integration-test")
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "integration.db"))
+    nlp, vision = ModuleType("ai.nlp"), ModuleType("ai.vision")
+    monkeypatch.setitem(sys.modules, "ai.nlp", nlp)
+    monkeypatch.setitem(sys.modules, "ai.vision", vision)
+    nlp.analyze_assistance = lambda **kwargs: sample("assistance")
+    vision.analyze_location = lambda **kwargs: sample("location")
+    with TestClient(app) as client:
+        yield client, nlp, vision
+
+
+def test_audio_photo_to_operations_and_back(providers):
+    client, nlp, vision = providers
+    stream = io.BytesIO()
+    with wave.open(stream, "wb") as wav:
+        wav.setparams((1, 2, 8000, 0, "NONE", "NONE"))
+        wav.writeframes(bytes(1600))
+    image = photo()
+    calls = {}
+
+    def speech(*, language, text, audio):
+        calls["speech"] = language, text, audio
+        return sample("assistance")
+
+    async def locate(*, image, lat, lng):
+        calls["vision"] = image, lat, lng
+        return dict(sample("location"), lat=lat, lng=lng, source="gps")
+
+    nlp.analyze_assistance = speech
+    vision.analyze_location = locate
+    health = client.get(API + "/health").json()["data"]
+    assert health["language"] == health["vision"] == "loaded"
+    response = client.post(API + "/reports", data={"language":"tr", "lat":0, "lng":0},
+                           files={"image":image, "audio":("test.wav", stream.getvalue(), "audio/wav")})
+    assert response.status_code == 201
+    assert calls == {"speech": ("tr", None, stream.getvalue()), "vision": (image[1], 0, 0)}
+    report = response.json()["data"]
+    visitor = {"Authorization": "Bearer " + report.pop("tracking_token")}
+    url = API + "/reports/" + report["id"]
+    assert client.get(API + "/reports", headers=STAFF).json()["data"] == [report]
+    assert client.patch(url + "/status", headers=STAFF, json={"status":"assigned"}).is_success
+    assert client.get(url, headers=visitor).json()["data"]["status"] == "assigned"
+
+
+@pytest.mark.parametrize("failure", ["timeout", "schema", "exception", "gps", "missing"])
+def test_failed_analysis_never_saves_partial_report(providers, monkeypatch, failure):
+    client, nlp, vision = providers
+
+    async def invalid(**kwargs):
+        if failure == "timeout":
+            await asyncio.sleep(1)
+        if failure == "exception":
+            raise RuntimeError("sensitive-detail")
+        if failure == "gps":
+            return dict(sample("location"), lat=1, lng=2, source="gps")
+        return {"status": "invalid"}
+
+    if failure == "missing":
+        del nlp.analyze_assistance
+    if failure == "timeout":
+        monkeypatch.setattr(analysis, "TIMEOUT_SECONDS", 0.1)
+    vision.analyze_location = invalid
+    result = client.post(API + "/reports", data={"language":"tr", "text":"Kayboldum"},
+                         files={"image":photo()})
+    assert result.status_code == 503
+    assert result.json()["error"]["code"] == "UNAVAILABLE"
+    assert "sensitive-detail" not in result.text
+    if failure == "timeout":
+        assert "timed out" in result.text
+    assert client.get(API + "/reports", headers=STAFF).json()["data"] == []
+
+
+def test_browser_routes(tmp_path):
+    site = FastAPI()
+    (tmp_path / "index.html").write_text("fixture")
+    mount_site(site, tmp_path)
+    with TestClient(site, headers={"Accept":"text/html"}) as client:
+        assert client.get("/").text == client.get("/operations").text == "fixture"
+        assert client.get("/api/v1/missing").status_code == 404
+        assert client.get("/missing.js").status_code == 404
+        assert client.get("/docs").is_success

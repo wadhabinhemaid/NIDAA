@@ -9,6 +9,8 @@ from PIL import Image
 
 from .models import Assistance, Location
 
+TIMEOUT_SECONDS = 15
+
 
 def fixtures():
     return os.getenv("USE_FIXTURES", "").lower() == "true"
@@ -19,22 +21,28 @@ def engine(kind):
         return "fixture"
     try:
         module = import_module("ai.nlp" if kind == "assistance" else "ai.vision")
-        return getattr(module, "analyze_" + kind)
-    except (ImportError, AttributeError):
+        fn = getattr(module, "analyze_" + kind)
+        return fn if callable(fn) else None
+    except Exception:
+        # Optional providers may fail initialization (weights, dependencies, keys).
         return None
 
 
 async def invoke(kind, model, **inputs):
-    fn = engine(kind)
-    if not callable(fn):
-        raise HTTPException(503, "Provider unavailable")
     try:
-        async with asyncio.timeout(15):
+        async with asyncio.timeout(TIMEOUT_SECONDS):
+            fn = await asyncio.to_thread(engine, kind)
+            if not callable(fn):
+                raise RuntimeError("Provider unavailable")
             if asyncio.iscoroutinefunction(fn):
                 result = await fn(**inputs)
             else:
                 result = await asyncio.to_thread(fn, **inputs)
-            return model.model_validate(result)
+            output = model.model_validate(result, strict=True)
+            output.model_dump_json()
+            return output
+    except TimeoutError:
+        raise HTTPException(503, "Provider timed out") from None
     except Exception:
         raise HTTPException(503, "Provider failed or timed out") from None
 
@@ -93,7 +101,12 @@ async def assistance(inputs):
 
 async def location(inputs):
     if inputs["image"] is not None and not fixtures():
-        return await invoke("location", Location, **inputs)
+        result = await invoke("location", Location, **inputs)
+        if result.source in ("gps", "fused") and inputs["lat"] is None:
+            raise HTTPException(503, "Unexpected GPS result")
+        if result.source == "gps" and (result.lat, result.lng) != (inputs["lat"], inputs["lng"]):
+            raise HTTPException(503, "GPS mismatch")
+        return result
     return Location(status="unknown", landmark_id=None, landmark_name=None,
                     lat=inputs["lat"], lng=inputs["lng"], similarity=None,
                     source="gps" if inputs["lat"] is not None else "none", candidates=[])

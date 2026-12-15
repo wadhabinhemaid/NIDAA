@@ -1,9 +1,11 @@
+import asyncio
 import os
 import secrets
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
 from hashlib import sha256
+from pathlib import Path
 from uuid import UUID, uuid4
 
 from dotenv import load_dotenv
@@ -11,6 +13,7 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as HTTPError
 
 from .analysis import assistance, engine, fixtures, location, position, request_input
@@ -77,13 +80,17 @@ def staff(value=Depends(token)):
 
 
 @api.get("/health", response_model=Success[Health])
-def health(db=Depends(database)):
-    def state(kind):
-        fn = engine(kind)
+async def health(db=Depends(database)):
+    async def state(kind):
+        try:
+            fn = await asyncio.wait_for(asyncio.to_thread(engine, kind), timeout=2)
+        except TimeoutError:
+            return "unavailable"
         return "loaded" if callable(fn) else fn or "unavailable"
     db.execute("SELECT 1")
-    return Success(data=Health(database="ok", language=state("assistance"),
-                               vision=state("location"), staff_configured=bool(os.getenv("STAFF_TOKEN"))))
+    language, vision = await asyncio.gather(state("assistance"), state("location"))
+    return Success(data=Health(database="ok", language=language,
+                               vision=vision, staff_configured=bool(os.getenv("STAFF_TOKEN"))))
 
 
 @api.post("/assistance/analyze", response_model=Success[Assistance])
@@ -136,3 +143,25 @@ def change(id: UUID, update: Update, db=Depends(database)):
 
 
 app.include_router(api)
+
+
+class VisitorSite(StaticFiles):
+    async def get_response(self, path, scope):
+        if path.split("/", 1)[0] == "api" or scope["path"].startswith("/api/"):
+            raise HTTPError(404, "API route not found")
+        try:
+            return await super().get_response(path, scope)
+        except HTTPError as exc:
+            # Only browser navigation should fall back to the React router.
+            if (exc.status_code != 404 or Path(path).suffix
+                    or "text/html" not in Request(scope).headers.get("accept", "")):
+                raise
+            return await super().get_response("index.html", scope)
+
+
+def mount_site(application, directory):
+    if (directory / "index.html").is_file():
+        application.mount("/", VisitorSite(directory=directory, html=True))
+
+
+mount_site(app, Path(__file__).resolve().parents[1] / "frontend" / "dist")
