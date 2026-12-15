@@ -374,3 +374,21 @@ def test_low_confidence_transcript_rejected(settings):
     with pytest.raises(AudioUnintelligibleError):
         analyze_assistance(audio=wav_bytes(), audio_filename="x.wav", provider=LowConf(analysis=make_analysis()),
                            settings=_r(settings, stt_min_avg_logprob=-0.55))
+
+
+@pytest.mark.parametrize("lang,must_contain", [
+    ("ar", ["أعد التسجيل", "997", "911"]),
+    ("tr", ["tekrar kaydedin", "997"]),
+    ("en", ["record again", "997"]),
+    (None, ["أعد التسجيل", "record again", "997"]),   # no preference: Arabic and English
+    ("zh", ["أعد التسجيل", "record again", "997"]),   # unsupported preference: Arabic and English
+])
+def test_unclear_audio_message_is_localized_with_guidance(settings, lang, must_contain):
+    """The visitor reads this message (the backend passes it on): their language + emergency numbers."""
+    with pytest.raises(AudioUnintelligibleError) as ei:
+        analyze_assistance(audio=wav_bytes(), audio_filename="x.wav", language=lang,
+                           provider=MockProvider(analysis=make_analysis(), transcript="Thanks for watching!"),
+                           settings=settings)
+    assert ei.value.code == "AUDIO_UNINTELLIGIBLE" and ei.value.http_status == 422
+    for part in must_contain:
+        assert part in ei.value.message, (lang, part)

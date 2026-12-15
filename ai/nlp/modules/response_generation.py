@@ -70,6 +70,18 @@ def emergency_message(lang: str) -> str:
     return msgs["en"] + " " + msgs["ar"]
 
 
+def unclear_audio_message(lang: str | None) -> str:
+    """Message for a rejected recording, in the visitor's language, always followed by emergency guidance.
+
+    The language of an unclear recording is unknown, so it comes from the visitor's UI preference.
+    Without a supported preference both Arabic and English are given.
+    """
+    msgs = emergency_config()["unclear_audio"]
+    if lang in msgs and not lang.startswith("_"):
+        return f"{msgs[lang]} {emergency_message(lang)}"
+    return f"{msgs['ar']} {emergency_message('ar')} {msgs['en']} {emergency_message('en')}"
+
+
 def safe_reply(lang: str, category: str) -> str:
     table = SAFE_REPLY.get(lang) or SAFE_REPLY["en"]
     return table.get(category, table["other"])

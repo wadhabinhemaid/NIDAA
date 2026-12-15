@@ -43,8 +43,20 @@ async def invoke(kind, model, **inputs):
             return output
     except TimeoutError:
         raise HTTPException(503, "Provider timed out") from None
-    except Exception:
+    except Exception as exc:
+        if visitor_error(exc):
+            # The engine rejected the visitor's input (e.g. unclear audio). Its message is written for
+            # the visitor, in their language, with emergency numbers, so pass it on as 422.
+            raise HTTPException(422, exc.message) from None
         raise HTTPException(503, "Provider failed or timed out") from None
+
+
+def visitor_error(exc):
+    """True only for engine errors that declare a 4xx status, a code and a visitor-facing message
+    (ai.nlp's InvalidInputError family). Any other exception stays a generic 503 and never leaks."""
+    status, code, message = (getattr(exc, k, None) for k in ("http_status", "code", "message"))
+    return (isinstance(status, int) and 400 <= status < 500 and isinstance(code, str)
+            and isinstance(message, str) and 0 < len(message) <= 1000)
 
 
 def validate_upload(file, photo=False):

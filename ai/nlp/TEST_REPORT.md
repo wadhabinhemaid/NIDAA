@@ -1,7 +1,7 @@
 # Test Report — Member 01 (2026-12-15, Python 3.11.15, Windows 11)
 
 ## 1. Deterministic tests (no network; provider mocked where stated)
-`python -m pytest ai/nlp/tests -v` → **96 passed, 0 failed, 0 skipped** (full log: `evaluation/results/pytest_report.txt`).
+`python -m pytest ai/nlp/tests -v` → **101 passed, 0 failed, 0 skipped** (full log: `evaluation/results/pytest_report.txt`).
 These verify the pipeline, contracts and safety code. **They are not evidence of model accuracy.**
 
 | # | Required test | Covered by |

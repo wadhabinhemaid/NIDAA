@@ -20,5 +20,14 @@
     "ur": "اگر کسی کی جان کو خطرہ ہو تو ابھی 911 یا ایمبولینس کے لیے 997 پر کال کریں، اور قریب ترین عملے یا سیکیورٹی اہلکار سے مدد مانگیں۔",
     "id": "Jika ada bahaya bagi nyawa, segera hubungi 911 atau ambulans di 997, dan minta bantuan petugas atau petugas keamanan terdekat.",
     "fr": "Si une vie est peut-être en danger, appelez maintenant le 911 ou l'ambulance au 997, et demandez de l'aide au membre du personnel ou à l'agent de sécurité le plus proche."
+  },
+  "unclear_audio": {
+    "_comment": "Shown when a recording is rejected (silence, noise, low confidence). The emergency message above is always added after it.",
+    "ar": "لم يكن التسجيل واضحًا بما يكفي لفهمه. فضلًا أعد التسجيل وأنت قريب من الجوال، أو اكتب طلبك.",
+    "en": "The recording was not clear enough to understand. Please record again closer to the phone, or type your request.",
+    "tr": "Kayıt anlaşılacak kadar net değildi. Lütfen telefona daha yakın konuşarak tekrar kaydedin veya isteğinizi yazın.",
+    "ur": "ریکارڈنگ اتنی واضح نہیں تھی کہ سمجھی جا سکے۔ براہ کرم فون کے قریب ہو کر دوبارہ ریکارڈ کریں، یا اپنی درخواست لکھیں۔",
+    "id": "Rekaman kurang jelas untuk dipahami. Silakan rekam ulang lebih dekat ke ponsel, atau ketik permintaan Anda.",
+    "fr": "L'enregistrement n'était pas assez clair pour être compris. Veuillez réenregistrer plus près du téléphone, ou écrire votre demande."
   }
 }

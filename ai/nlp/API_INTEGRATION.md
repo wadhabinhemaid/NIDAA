@@ -5,10 +5,15 @@
 * **Member 01** owns the callable `analyze_assistance` (this module) and its tests.
 * The frontend never calls OpenAI and never sees the key.
 
-> `contracts/openapi.yaml` and the shared JSON schemas did not exist in the workspace when this
-> module was built. `ai/nlp/contracts/assistance.schema.json` is a **provisional** mirror of the
-> Playbook V2 data contract, to be replaced by Member 02's `contracts/` once approved. No shared
-> schema was modified.
+> The official contract is the team's `contracts/schemas/assistance.json` (Member 02).
+> `ai/nlp/contracts/assistance.schema.json` is an older mirror of the same 8 fields, kept for the M01
+> contract tests. No shared schema was modified.
+
+## Errors the visitor sees
+Engine input errors (`InvalidInputError` family, 4xx: empty input, bad audio, **unclear audio**) reach the
+visitor through `backend/analysis.py` as **422 `INVALID_INPUT`** with the engine's message. For unclear audio
+that message is in the visitor's language (from the `language` field; Arabic + English when unknown) and
+always includes 911 / 997. Provider failures stay **503 `UNAVAILABLE`** with a generic message.
 
 ## Function signature
 ```python

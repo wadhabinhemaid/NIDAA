@@ -22,7 +22,13 @@ from typing import Any, Iterable, Mapping, Optional, Union
 from pydantic import ValidationError
 
 from .config import PROMPT_VERSION, Settings, get_settings
-from .errors import InvalidInputError, InvalidModelOutputError, NidaaAIError, ProviderConfigError
+from .errors import (
+    AudioUnintelligibleError,
+    InvalidInputError,
+    InvalidModelOutputError,
+    NidaaAIError,
+    ProviderConfigError,
+)
 from .logging_utils import get_logger
 from .modules import classification, clarification, language_detection, priority as priority_mod
 from .modules import response_generation, routing, transcription, translation, understanding, validation
@@ -154,17 +160,22 @@ def analyze_assistance(
 
     # ------------------------------------------------------- 2. transcription
     if has_audio:
-        info = transcription.validate_audio(audio, audio_filename, settings)
-        diag.input_type = "audio"
-        diag.audio_seconds = info.seconds
-        diag.transcription_model = settings.transcription_model
-        tr = prov.transcribe(audio=audio, filename=transcription.safe_filename(audio_filename, info.fmt), language_hint=pref)
-        diag.latency_ms_transcription = tr.latency_ms
-        diag.provider_attempts += tr.attempts
-        diag.transcription_avg_logprob = getattr(tr, "avg_logprob", None)
-        diag.transcript = tr.value
-        text = transcription.check_transcript(tr.value)
-        transcription.check_confidence(diag.transcription_avg_logprob, settings.stt_min_avg_logprob)
+        try:
+            info = transcription.validate_audio(audio, audio_filename, settings)
+            diag.input_type = "audio"
+            diag.audio_seconds = info.seconds
+            diag.transcription_model = settings.transcription_model
+            tr = prov.transcribe(audio=audio, filename=transcription.safe_filename(audio_filename, info.fmt), language_hint=pref)
+            diag.latency_ms_transcription = tr.latency_ms
+            diag.provider_attempts += tr.attempts
+            diag.transcription_avg_logprob = getattr(tr, "avg_logprob", None)
+            diag.transcript = tr.value
+            text = transcription.check_transcript(tr.value)
+            transcription.check_confidence(diag.transcription_avg_logprob, settings.stt_min_avg_logprob)
+        except AudioUnintelligibleError as exc:
+            # The visitor reads this message: give it in their language, with emergency guidance.
+            log.info("audio rejected: %s", exc.message.split(".")[0])
+            raise AudioUnintelligibleError(response_generation.unclear_audio_message(pref)) from exc
         diag.transcript = text
 
     original_text: str = text  # preserved verbatim; never taken from the model
