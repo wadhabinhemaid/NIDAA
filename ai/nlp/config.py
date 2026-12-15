@@ -29,6 +29,20 @@ def _load_env_files() -> None:
             load_dotenv(candidate, override=False)
 
 
+def _api_key() -> str | None:
+    """OPENAI_API_KEY, or the contents of the file named by OPENAI_API_KEY_FILE (Docker secret).
+
+    Same rule as backend/serve.py for STAFF_TOKEN / STAFF_TOKEN_FILE: set one, not both.
+    """
+    direct = (os.getenv("OPENAI_API_KEY") or "").strip()
+    path = (os.getenv("OPENAI_API_KEY_FILE") or "").strip()
+    if direct and path:
+        raise ValueError("Choose either OPENAI_API_KEY or OPENAI_API_KEY_FILE")
+    if path:
+        return Path(path).read_text(encoding="utf-8").strip() or None
+    return direct or None
+
+
 def _bool(name: str, default: bool) -> bool:
     raw = os.getenv(name)
     if raw is None or raw.strip() == "":
@@ -65,7 +79,7 @@ class Settings:
     backoff_max_seconds: float = 8.0
     max_audio_bytes: int = 10 * 1024 * 1024
     max_audio_seconds: float = 120.0
-    max_text_chars: int = 2000
+    max_text_chars: int = 4000  # matches backend request_input max_length=4000
     max_context_turns: int = 6
     # Speech confidence gate: reject transcripts whose mean token log-probability is below this.
     # Calibrated on DEVELOPMENT audio (see AI_EVALUATION.md). None disables the gate.
@@ -95,7 +109,7 @@ class Settings:
         if effort and effort.lower() in {"none", "off", "disabled"}:
             effort = None
         return Settings(
-            openai_api_key=os.getenv("OPENAI_API_KEY") or None,
+            openai_api_key=_api_key(),
             ai_provider=(os.getenv("AI_PROVIDER") or "openai").strip().lower(),
             demo_mode=_bool("DEMO_MODE", False),
             text_model=(os.getenv("OPENAI_TEXT_MODEL") or "gpt-5.4-mini").strip(),
@@ -106,7 +120,7 @@ class Settings:
             max_retries=_int("OPENAI_MAX_RETRIES", 2),
             max_audio_bytes=_int("NIDAA_MAX_AUDIO_BYTES", 10 * 1024 * 1024),
             max_audio_seconds=_float("NIDAA_MAX_AUDIO_SECONDS", 120.0) or 120.0,
-            max_text_chars=_int("NIDAA_MAX_TEXT_CHARS", 2000),
+            max_text_chars=_int("NIDAA_MAX_TEXT_CHARS", 4000),
             stt_min_avg_logprob=_float("NIDAA_STT_MIN_AVG_LOGPROB", -0.55),
             price_text_input_per_1m=_float("OPENAI_PRICE_TEXT_INPUT_PER_1M", None),
             price_text_output_per_1m=_float("OPENAI_PRICE_TEXT_OUTPUT_PER_1M", None),

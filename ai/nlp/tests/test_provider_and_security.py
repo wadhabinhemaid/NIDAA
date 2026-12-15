@@ -162,3 +162,29 @@ def test_no_key_committed_in_module_files():
     for p in root.rglob("*"):
         if p.is_file() and p.suffix in {".py", ".md", ".json", ".jsonl", ".csv", ".txt", ".yaml", ".yml"}:
             assert not pat.search(p.read_text(encoding="utf-8", errors="ignore")), p
+
+
+def test_api_key_from_file(tmp_path, monkeypatch):
+    """Docker secret style (compose.openai.yaml): OPENAI_API_KEY_FILE points at a file."""
+    f = tmp_path / "openai_key"
+    f.write_text("sk-test-FROMFILE123456\n", encoding="utf-8")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY_FILE", str(f))
+    s = Settings.from_env()
+    assert s.openai_api_key == "sk-test-FROMFILE123456"
+    assert "FROMFILE" not in repr(s)
+
+
+def test_api_key_and_file_together_are_refused(tmp_path, monkeypatch):
+    f = tmp_path / "openai_key"
+    f.write_text("sk-test-A", encoding="utf-8")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-B")
+    monkeypatch.setenv("OPENAI_API_KEY_FILE", str(f))
+    with pytest.raises(ValueError, match="either"):
+        Settings.from_env()
+
+
+def test_text_limit_matches_backend(monkeypatch):
+    """backend/analysis.py accepts text up to 4000 chars; the engine must not reject below that."""
+    monkeypatch.delenv("NIDAA_MAX_TEXT_CHARS", raising=False)
+    assert Settings.from_env().max_text_chars >= 4000
