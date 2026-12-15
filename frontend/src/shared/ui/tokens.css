@@ -1,0 +1,123 @@
+/* ==========================================================================
+   NIDAA Design Tokens — "The Art of Reassurance"
+   Shared by the Visitor app (M03) and the Operations Dashboard (M04).
+   Change values here, never hard-code them in components.
+   ========================================================================== */
+:root {
+  /* ---- Brand palette ---- */
+  --nd-emerald-900: #102D2A;   /* Midnight Green */
+  --nd-emerald-800: #103F37;   /* Deep Emerald   */
+  --nd-inst-700:    #07574B;   /* Institutional Green */
+  --nd-teal-600:    #178779;   /* Soft Teal      */
+  --nd-mint-300:    #A8E6D0;   /* Aurora Mint    */
+  --nd-ivory-50:    #F6F4ED;   /* Warm Ivory     */
+  --nd-sand-200:    #D8CBB7;   /* Architectural Sand */
+  --nd-gold-400:    #C5AA77;   /* Champagne Gold */
+  --nd-charcoal:    #142B30;   /* Charcoal       */
+  --nd-white:       #FFFFFF;
+
+  /* ---- Semantic colors (WCAG AA on ivory/glass) ---- */
+  --nd-text:            var(--nd-charcoal);        /* 13.9:1 on ivory */
+  --nd-text-muted:      #4B6360;                   /* 5.9:1 on ivory  */
+  --nd-text-subtle:     #5E7470;                   /* 4.6:1 on ivory  */
+  --nd-text-on-dark:    var(--nd-ivory-50);
+  --nd-accent:          var(--nd-teal-600);
+  --nd-accent-strong:   #07574B;                   /* Institutional Green, 7.9:1 on ivory */                   /* 5.6:1 on ivory, links/focus */
+  --nd-gold-text:       #7A6232;                   /* gold for text, 5.2:1 */
+  --nd-surface:         var(--nd-ivory-50);
+  --nd-danger:          #A2402F;                   /* restrained terracotta, 5.8:1 */
+  --nd-danger-soft:     #F3E1DA;
+  --nd-warning:         #8A6A1F;
+  --nd-warning-soft:    #F4EBD6;
+  --nd-success:         var(--nd-teal-600);
+  --nd-success-soft:    #DDF3EA;
+  --nd-focus:           #07574B;
+
+  /* Category tints (shared with Operations Dashboard) */
+  --nd-cat-lost:      #178779;
+  --nd-cat-mobility:  #3C6E9E;
+  --nd-cat-medical:   #A2402F;
+  --nd-cat-security:  #7A6232;
+  --nd-cat-other:     #5E7470;
+
+  /* ---- Glass ---- */
+  --nd-glass-bg:        rgba(255, 255, 255, 0.58);
+  --nd-glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --nd-glass-border:    rgba(255, 255, 255, 0.85);
+  --nd-glass-edge:      rgba(16, 63, 55, 0.08);
+  --nd-glass-blur:      22px;
+  --nd-glass-dark-bg:   rgba(16, 45, 42, 0.72);
+
+  /* ---- Typography ---- */
+  --nd-font-latin:  'Manrope Variable', 'Manrope', 'Inter', system-ui, sans-serif;
+  --nd-font-arabic: 'IBM Plex Sans Arabic', 'Tajawal', 'Manrope Variable', system-ui, sans-serif;
+  --nd-font: var(--nd-font-latin);
+
+  --nd-fs-xs:   0.8125rem;  /* 13 */
+  --nd-fs-sm:   0.9375rem;  /* 15 */
+  --nd-fs-md:   1.0625rem;  /* 17 — body, generous for elderly readers */
+  --nd-fs-lg:   1.25rem;    /* 20 */
+  --nd-fs-xl:   1.625rem;   /* 26 */
+  --nd-fs-2xl:  2.125rem;   /* 34 */
+  --nd-fs-3xl:  clamp(2.25rem, 4vw + 1rem, 3.75rem);
+  --nd-lh-tight: 1.15;
+  --nd-lh-body:  1.55;
+  --nd-tracking-display: -0.025em; /* latin only; Arabic resets to 0 */
+
+  /* ---- Spacing (8px system) ---- */
+  --nd-s-1: 4px;  --nd-s-2: 8px;  --nd-s-3: 12px; --nd-s-4: 16px;
+  --nd-s-5: 24px; --nd-s-6: 32px; --nd-s-7: 40px; --nd-s-8: 48px;
+  --nd-s-9: 64px; --nd-s-10: 80px;
+
+  /* ---- Radii ---- */
+  --nd-r-sm: 12px;
+  --nd-r-md: 20px;
+  --nd-r-lg: 28px;
+  --nd-r-xl: 32px;
+  --nd-r-pill: 999px;
+
+  /* ---- Elevation (soft, realistic) ---- */
+  --nd-shadow-1: 0 1px 2px rgba(16, 45, 42, 0.06), 0 8px 24px -12px rgba(16, 45, 42, 0.18);
+  --nd-shadow-2: 0 2px 6px rgba(16, 45, 42, 0.05), 0 24px 48px -20px rgba(16, 45, 42, 0.28);
+  --nd-shadow-3: 0 4px 10px rgba(16, 45, 42, 0.06), 0 40px 80px -32px rgba(16, 45, 42, 0.38);
+  --nd-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(16, 63, 55, 0.04);
+
+  /* ---- Motion ---- */
+  --nd-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --nd-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --nd-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Physically-based spring (stiffness ~170, damping ~18). Falls back to ease-spring. */
+  --nd-spring: var(--nd-ease-spring);
+  --nd-spring-soft: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --nd-dur-spring: 620ms;
+  --nd-dur-fast: 160ms;
+  --nd-dur-base: 320ms;
+  --nd-dur-slow: 640ms;
+
+  /* ---- Layout ---- */
+  --nd-touch: 48px;
+  --nd-touch-lg: 64px;
+  --nd-content-max: 560px;
+  --nd-safe-top: env(safe-area-inset-top, 0px);
+  --nd-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root:lang(ar), [dir='rtl'] {
+  --nd-font: var(--nd-font-arabic);
+  --nd-tracking-display: 0;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --nd-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.103 28.1%, 1.077 31.7%, 1.006 41.7%, 0.987 47.4%, 0.993 63.2%, 1);
+    --nd-spring-soft: linear(0, 0.06 3%, 0.24 7%, 0.73 18%, 0.92 25%, 1.01 33%, 1.03 40%, 1.01 55%, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nd-dur-fast: 1ms;
+    --nd-dur-base: 1ms;
+    --nd-dur-slow: 1ms;
+  }
+}

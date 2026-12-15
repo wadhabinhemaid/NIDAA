@@ -5,6 +5,17 @@ RUN npm ci --ignore-scripts --no-fund --no-audit
 COPY frontend/src/operations/ ./
 RUN npm run build -- --base=/operations/
 
+FROM node:22-bookworm-slim AS visitor
+WORKDIR /ui
+COPY frontend/package*.json ./
+RUN npm ci --ignore-scripts --no-fund --no-audit
+COPY frontend/index.html frontend/vite.config.js ./
+COPY frontend/public/ public/
+COPY frontend/src/main.jsx src/
+COPY frontend/src/visitor/ src/visitor/
+COPY frontend/src/shared/ src/shared/
+RUN npm run build
+
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DB_PATH=/data/nidaa.db USE_FIXTURES=false PORT=8000
 WORKDIR /app
@@ -14,6 +25,7 @@ RUN pip install --no-cache-dir -r backend/requirements.txt -r ai/nlp/requirement
     && mkdir -p /data && chown 10001:10001 /data
 COPY backend/*.py backend/
 COPY ai/ ai/
+COPY --from=visitor /ui/dist/ frontend/dist/
 COPY --from=dashboard /ui/dist/ frontend/dist/operations/
 USER 10001:10001
 EXPOSE 8000
