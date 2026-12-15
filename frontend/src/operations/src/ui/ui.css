@@ -1,0 +1,93 @@
+/* Component styles for the temporary shared-UI shim. Uses tokens only: no raw values. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--nidaa-font-sans);
+  font-size: var(--nidaa-text-md);
+  line-height: var(--nidaa-leading);
+  background: var(--nidaa-bg);
+  color: var(--nidaa-text);
+}
+:focus-visible { outline: var(--nidaa-focus-w) solid var(--nidaa-focus); outline-offset: 2px; border-radius: var(--nidaa-radius-sm); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.nd-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Buttons */
+.nd-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--nidaa-space-2);
+  font: inherit; font-weight: var(--nidaa-weight-semibold); font-size: var(--nidaa-text-sm);
+  padding: var(--nidaa-space-2) var(--nidaa-space-4); border-radius: var(--nidaa-radius-md);
+  border: 1px solid transparent; cursor: pointer;
+  transition: background var(--nidaa-duration) var(--nidaa-ease), border-color var(--nidaa-duration) var(--nidaa-ease);
+}
+.nd-btn--sm { padding: var(--nidaa-space-1) var(--nidaa-space-3); }
+.nd-btn--primary { background: var(--nidaa-primary); color: var(--nidaa-on-primary); }
+.nd-btn--primary:hover:not(:disabled) { background: var(--nidaa-primary-hover); }
+.nd-btn--secondary { background: var(--nidaa-surface); color: var(--nidaa-primary); border-color: var(--nidaa-border-strong); }
+.nd-btn--secondary:hover:not(:disabled) { background: var(--nidaa-primary-soft); }
+.nd-btn--ghost { background: transparent; color: var(--nidaa-text-muted); }
+.nd-btn--ghost:hover:not(:disabled) { background: var(--nidaa-surface-hover); color: var(--nidaa-text); }
+.nd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Cards */
+.nd-card { background: var(--nidaa-surface); border: 1px solid var(--nidaa-border); border-radius: var(--nidaa-radius-lg); box-shadow: var(--nidaa-shadow-sm); }
+
+/* Chips */
+.nd-chip {
+  display: inline-flex; align-items: center; gap: var(--nidaa-space-1);
+  padding: var(--nidaa-space-0) var(--nidaa-space-2); border-radius: var(--nidaa-radius-pill);
+  font-size: var(--nidaa-text-xs); font-weight: var(--nidaa-weight-semibold); white-space: nowrap;
+  background: var(--nidaa-pri-normal-soft); color: var(--nidaa-pri-normal-text);
+}
+.nd-chip__dot { width: 8px; height: 8px; border-radius: var(--nidaa-radius-pill); background: currentColor; }
+.nd-chip--urgent { background: var(--nidaa-pri-urgent-soft); color: var(--nidaa-pri-urgent-text); }
+.nd-chip--high { background: var(--nidaa-pri-high-soft); color: var(--nidaa-pri-high-text); }
+.nd-chip--normal { background: var(--nidaa-pri-normal-soft); color: var(--nidaa-pri-normal-text); }
+.nd-chip--new { background: var(--nidaa-st-new-soft); color: var(--nidaa-st-new-text); }
+.nd-chip--assigned { background: var(--nidaa-st-assigned-soft); color: var(--nidaa-st-assigned-text); }
+.nd-chip--in_progress { background: var(--nidaa-st-in_progress-soft); color: var(--nidaa-st-in_progress-text); }
+.nd-chip--resolved { background: var(--nidaa-st-resolved-soft); color: var(--nidaa-st-resolved-text); }
+.nd-chip--warn { background: var(--nidaa-warn-soft); color: var(--nidaa-warn-text); }
+.nd-chip--info { background: var(--nidaa-info-soft); color: var(--nidaa-info-text); }
+.nd-chip--fresh { background: var(--nidaa-primary); color: var(--nidaa-on-primary); }
+.nd-chip--sim { background: var(--nidaa-warn-soft); color: var(--nidaa-warn-text); border: 1px dashed var(--nidaa-warn-border); }
+
+/* Banners */
+.nd-banner {
+  display: flex; align-items: center; gap: var(--nidaa-space-3); flex-wrap: wrap;
+  padding: var(--nidaa-space-2) var(--nidaa-space-4); border-radius: var(--nidaa-radius-md);
+  border: 1px solid; font-size: var(--nidaa-text-sm);
+}
+.nd-banner--info { background: var(--nidaa-info-soft); color: var(--nidaa-info-text); border-color: var(--nidaa-info-border); }
+.nd-banner--warn { background: var(--nidaa-warn-soft); color: var(--nidaa-warn-text); border-color: var(--nidaa-warn-border); }
+.nd-banner--error { background: var(--nidaa-error-soft); color: var(--nidaa-error-text); border-color: var(--nidaa-error-border); }
+.nd-banner--success { background: var(--nidaa-success-soft); color: var(--nidaa-success-text); border-color: transparent; }
+
+/* Fields */
+.nd-field { display: inline-flex; flex-direction: column; gap: var(--nidaa-space-0); font-size: var(--nidaa-text-xs); color: var(--nidaa-text-muted); font-weight: var(--nidaa-weight-medium); }
+.nd-input {
+  font: inherit; font-size: var(--nidaa-text-sm); color: var(--nidaa-text);
+  padding: var(--nidaa-space-2) var(--nidaa-space-3); min-height: 36px;
+  border: 1px solid var(--nidaa-border-strong); border-radius: var(--nidaa-radius-md); background: var(--nidaa-surface);
+}
+.nd-input:hover { border-color: var(--nidaa-text-muted); }
+
+/* Spinner and skeleton */
+.nd-spinner { display: inline-flex; align-items: center; gap: var(--nidaa-space-2); color: var(--nidaa-text-muted); }
+.nd-spinner__dot { width: 10px; height: 10px; border-radius: var(--nidaa-radius-pill); background: var(--nidaa-primary); animation: nd-pulse 0.9s infinite alternate; }
+@keyframes nd-pulse { from { opacity: 0.25; } to { opacity: 1; } }
+.nd-skeleton {
+  display: block; border-radius: var(--nidaa-radius-sm);
+  background: linear-gradient(90deg, var(--nidaa-skeleton) 25%, var(--nidaa-skeleton-shine) 50%, var(--nidaa-skeleton) 75%);
+  background-size: 200% 100%; animation: nd-shimmer 1.2s infinite linear;
+}
+@keyframes nd-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Keyboard key caps */
+kbd {
+  font-family: var(--nidaa-font-mono); font-size: var(--nidaa-text-xs); line-height: 1;
+  padding: var(--nidaa-space-0) var(--nidaa-space-1); min-width: 1.6em; text-align: center; display: inline-block;
+  border: 1px solid var(--nidaa-border-strong); border-bottom-width: 2px; border-radius: var(--nidaa-radius-sm);
+  background: var(--nidaa-surface-2); color: var(--nidaa-text);
+}

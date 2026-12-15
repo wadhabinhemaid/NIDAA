@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as HTTPError
@@ -42,6 +42,8 @@ def interactive_schema():
                 fields[key]["example"] = ""
                 fields[key]["description"] = "Optional: send both coordinates only with consent."
     return schema
+
+
 codes = {400: "INVALID_INPUT", 401: "UNAUTHORIZED", 403: "FORBIDDEN",
          404: "NOT_FOUND", 422: "INVALID_INPUT", 503: "UNAVAILABLE"}
 api = APIRouter(prefix="/api/v1", responses={n: {"model": Failure} for n in codes})
@@ -50,8 +52,27 @@ bearer = HTTPBearer(auto_error=False)
 
 @app.middleware("http")
 async def response_headers(request: Request, call_next):
-    response = await call_next(request)
+    hosted = os.getenv("NIDAA_MODE") in {"demo", "production"}
+    path = request.url.path
+    if hosted and path.split("/")[1] in {"docs", "redoc", "openapi.json"}:
+        response = await failure(request, HTTPException(404, "Not found"))
+    elif hosted and request.method in {"POST", "PATCH"} and path.startswith("/api/"):
+        # The two uploads may each be 5 MiB. Reserve 1 MiB for multipart overhead.
+        length = request.headers.get("content-length", "")
+        if not length.isdecimal() or "transfer-encoding" in request.headers:
+            response = await failure(request, HTTPException(400, "Content-Length required"))
+        elif len(length) > 9 or int(length) > 11 * 1024 * 1024:
+            response = await failure(request, HTTPException(413, "Request too large"))
+        else:
+            response = await call_next(request)
+    else:
+        response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["X-Frame-Options"] = "DENY"
+    if hosted and request.url.scheme == "https":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
     if fixtures():
         response.headers["X-NIDAA-Mode"] = "fixture"
     return response
@@ -71,7 +92,8 @@ async def failure(request, exc):
     else:
         status, message = 500, "Internal error"
     return JSONResponse(dict(ok=False, data=None, error=dict(
-        code=codes.get(status, "ERROR"), message=message)), status_code=status)
+        code="INVALID_INPUT" if status == 413 else codes.get(status, "ERROR"),
+        message=message)), status_code=status)
 
 
 def database():
@@ -181,6 +203,15 @@ class VisitorSite(StaticFiles):
 
 
 def mount_site(application, directory):
+    operations = directory / "operations"
+    if (operations / "index.html").is_file():
+        @application.get("/operations", include_in_schema=False)
+        def operations_redirect():
+            return RedirectResponse("/operations/")
+
+        application.mount("/operations", StaticFiles(directory=operations, html=True))
+        if not (directory / "index.html").is_file():
+            application.add_api_route("/", operations_redirect, include_in_schema=False)
     if (directory / "index.html").is_file():
         application.mount("/", VisitorSite(directory=directory, html=True))
 

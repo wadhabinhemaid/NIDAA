@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: nidaa-demo
+    runtime: docker
+    plan: free
+    branch: codex/nidaa-deploy
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NIDAA_MODE
+        value: demo
+      - key: STAFF_TOKEN
+        generateValue: true
+      - key: USE_FIXTURES
+        value: "true"
+      - key: DB_PATH
+        value: /tmp/nidaa.db

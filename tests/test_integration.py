@@ -114,3 +114,24 @@ def test_browser_routes(tmp_path):
         assert client.get("/api/v1/missing").status_code == 404
         assert client.get("/missing.js").status_code == 404
         assert client.get("/docs").is_success
+
+
+@pytest.mark.parametrize("visitor", [False, True])
+def test_operations_mount(tmp_path, visitor):
+    site = FastAPI()
+    if visitor:
+        (tmp_path / "index.html").write_text("visitor")
+    operations = tmp_path / "operations"
+    operations.mkdir()
+    (operations / "index.html").write_text("staff")
+    (operations / "app.js").write_text("bundle")
+    mount_site(site, tmp_path)
+    with TestClient(site, headers={"Accept": "text/html"}) as client:
+        assert client.get("/operations").text == "staff"
+        assert client.get("/operations/").text == "staff"
+        assert client.get("/operations/app.js").text == "bundle"
+        assert client.get("/operations/missing.js").status_code == 404
+        assert client.get("/api/v1/missing").status_code == 404
+        assert client.get("/docs").is_success
+        if visitor:
+            assert client.get("/").text == "visitor"

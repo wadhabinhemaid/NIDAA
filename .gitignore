@@ -8,3 +8,9 @@ __pycache__/
 *.sqlite*
 node_modules/
 dist/
+*.dpapi
+*.key
+*.pem
+*.pfx
+*.p12
+secrets/
