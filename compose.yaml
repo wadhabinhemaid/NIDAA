@@ -4,8 +4,10 @@ services:
     ports:
       - "127.0.0.1:8010:8000"
     environment:
-      STAFF_TOKEN: ${STAFF_TOKEN:?Set STAFF_TOKEN before starting}
+      STAFF_TOKEN_FILE: /run/secrets/staff_token
       USE_FIXTURES: ${USE_FIXTURES:-false}
+    secrets:
+      - staff_token
     volumes:
       - reports:/data
     read_only: true
@@ -13,3 +15,6 @@ services:
       - /tmp
 volumes:
   reports:
+secrets:
+  staff_token:
+    file: ${NIDAA_STAFF_FILE:?Set NIDAA_STAFF_FILE to the local token file}
