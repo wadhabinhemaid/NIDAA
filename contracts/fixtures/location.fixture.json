@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "data": {
+    "status": "unknown",
+    "landmark_id": null,
+    "landmark_name": null,
+    "lat": null,
+    "lng": null,
+    "similarity": null,
+    "source": "none",
+    "candidates": []
+  },
+  "error": null
+}

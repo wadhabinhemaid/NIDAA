@@ -1,0 +1,20 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "new",
+        "assigned",
+        "in_progress",
+        "resolved"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "Update",
+  "type": "object"
+}

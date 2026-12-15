@@ -1,0 +1,45 @@
+{
+  "$defs": {
+    "Error": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Error",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "ok": {
+      "const": false,
+      "default": false,
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "data": {
+      "default": null,
+      "title": "Data",
+      "type": "null"
+    },
+    "error": {
+      "$ref": "#/$defs/Error"
+    }
+  },
+  "required": [
+    "error"
+  ],
+  "title": "Failure",
+  "type": "object"
+}

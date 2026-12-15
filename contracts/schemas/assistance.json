@@ -1,0 +1,68 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "original_text": {
+      "title": "Original Text",
+      "type": "string"
+    },
+    "language": {
+      "title": "Language",
+      "type": "string"
+    },
+    "arabic_text": {
+      "title": "Arabic Text",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "lost",
+        "mobility",
+        "medical",
+        "security",
+        "other"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "priority": {
+      "enum": [
+        "normal",
+        "high",
+        "urgent"
+      ],
+      "title": "Priority",
+      "type": "string"
+    },
+    "route": {
+      "enum": [
+        "visitor_support",
+        "mobility_support",
+        "medical_support",
+        "security_support",
+        "manual_review"
+      ],
+      "title": "Route",
+      "type": "string"
+    },
+    "reply": {
+      "title": "Reply",
+      "type": "string"
+    },
+    "needs_review": {
+      "title": "Needs Review",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "original_text",
+    "language",
+    "arabic_text",
+    "category",
+    "priority",
+    "route",
+    "reply",
+    "needs_review"
+  ],
+  "title": "Assistance",
+  "type": "object"
+}

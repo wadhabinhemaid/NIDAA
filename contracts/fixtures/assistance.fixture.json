@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "data": {
+    "original_text": "Kayboldum",
+    "language": "tr",
+    "arabic_text": "[تجربة] أنا تائه",
+    "category": "lost",
+    "priority": "normal",
+    "route": "visitor_support",
+    "reply": "[FIXTURE] Test only",
+    "needs_review": true
+  },
+  "error": null
+}

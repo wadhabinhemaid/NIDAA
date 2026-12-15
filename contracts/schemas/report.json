@@ -1,0 +1,212 @@
+{
+  "$defs": {
+    "Assistance": {
+      "additionalProperties": false,
+      "properties": {
+        "original_text": {
+          "title": "Original Text",
+          "type": "string"
+        },
+        "language": {
+          "title": "Language",
+          "type": "string"
+        },
+        "arabic_text": {
+          "title": "Arabic Text",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "lost",
+            "mobility",
+            "medical",
+            "security",
+            "other"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            "normal",
+            "high",
+            "urgent"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "route": {
+          "enum": [
+            "visitor_support",
+            "mobility_support",
+            "medical_support",
+            "security_support",
+            "manual_review"
+          ],
+          "title": "Route",
+          "type": "string"
+        },
+        "reply": {
+          "title": "Reply",
+          "type": "string"
+        },
+        "needs_review": {
+          "title": "Needs Review",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "original_text",
+        "language",
+        "arabic_text",
+        "category",
+        "priority",
+        "route",
+        "reply",
+        "needs_review"
+      ],
+      "title": "Assistance",
+      "type": "object"
+    },
+    "Location": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "matched",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "landmark_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Landmark Id"
+        },
+        "landmark_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Landmark Name"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lat"
+        },
+        "lng": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": -180,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Lng"
+        },
+        "similarity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Similarity"
+        },
+        "source": {
+          "enum": [
+            "visual",
+            "gps",
+            "fused",
+            "none"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "candidates": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Candidates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "landmark_id",
+        "landmark_name",
+        "lat",
+        "lng",
+        "similarity",
+        "source",
+        "candidates"
+      ],
+      "title": "Location",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "new",
+        "assigned",
+        "in_progress",
+        "resolved"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "assistance": {
+      "$ref": "#/$defs/Assistance"
+    },
+    "location": {
+      "$ref": "#/$defs/Location"
+    }
+  },
+  "required": [
+    "status",
+    "id",
+    "created_at",
+    "assistance",
+    "location"
+  ],
+  "title": "Report",
+  "type": "object"
+}

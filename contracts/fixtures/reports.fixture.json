@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "status": "new",
+      "id": "11111111-1111-4111-8111-111111111111",
+      "created_at": "2026-12-15T00:00:00Z",
+      "assistance": {
+        "original_text": "Kayboldum",
+        "language": "tr",
+        "arabic_text": "[تجربة] أنا تائه",
+        "category": "lost",
+        "priority": "normal",
+        "route": "visitor_support",
+        "reply": "[FIXTURE] Test only",
+        "needs_review": true
+      },
+      "location": {
+        "status": "unknown",
+        "landmark_id": null,
+        "landmark_name": null,
+        "lat": null,
+        "lng": null,
+        "similarity": null,
+        "source": "none",
+        "candidates": []
+      }
+    }
+  ],
+  "error": null
+}

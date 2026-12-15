@@ -1,0 +1,836 @@
+openapi: 3.1.0
+info:
+  title: NIDAA
+  version: 1.0.0
+paths:
+  /api/v1/health:
+    get:
+      summary: Health
+      operationId: health_api_v1_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success_Health_'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/assistance/analyze:
+    post:
+      summary: Analyze Request
+      operationId: analyze_request_api_v1_assistance_analyze_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_analyze_request_api_v1_assistance_analyze_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success_Assistance_'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/location/analyze:
+    post:
+      summary: Analyze Location
+      operationId: analyze_location_api_v1_location_analyze_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_analyze_location_api_v1_location_analyze_post'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success_Location_'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/reports:
+    get:
+      summary: Reports
+      operationId: reports_api_v1_reports_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success_list_Report__'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+      security:
+      - HTTPBearer: []
+    post:
+      summary: Create
+      operationId: create_api_v1_reports_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_create_api_v1_reports_post'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success_Created_'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+  /api/v1/reports/{id}:
+    get:
+      summary: Read
+      operationId: read_api_v1_reports__id__get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success_Report_'
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Unprocessable Entity
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Service Unavailable
+  /api/v1/reports/{id}/status:
+    patch:
+      summary: Change
+      operationId: change_api_v1_reports__id__status_patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Update'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success_Report_'
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Bad Request
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Unprocessable Entity
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Failure'
+          description: Service Unavailable
+components:
+  schemas:
+    Assistance:
+      properties:
+        original_text:
+          type: string
+          title: Original Text
+        language:
+          type: string
+          title: Language
+        arabic_text:
+          type: string
+          title: Arabic Text
+        category:
+          type: string
+          enum:
+          - lost
+          - mobility
+          - medical
+          - security
+          - other
+          title: Category
+        priority:
+          type: string
+          enum:
+          - normal
+          - high
+          - urgent
+          title: Priority
+        route:
+          type: string
+          enum:
+          - visitor_support
+          - mobility_support
+          - medical_support
+          - security_support
+          - manual_review
+          title: Route
+        reply:
+          type: string
+          title: Reply
+        needs_review:
+          type: boolean
+          title: Needs Review
+      additionalProperties: false
+      type: object
+      required:
+      - original_text
+      - language
+      - arabic_text
+      - category
+      - priority
+      - route
+      - reply
+      - needs_review
+      title: Assistance
+    Body_analyze_location_api_v1_location_analyze_post:
+      properties:
+        image:
+          anyOf:
+          - type: string
+            format: binary
+            contentMediaType: application/octet-stream
+          - type: 'null'
+          title: Image
+        lat:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+        lng:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lng
+      type: object
+      title: Body_analyze_location_api_v1_location_analyze_post
+    Body_analyze_request_api_v1_assistance_analyze_post:
+      properties:
+        language:
+          type: string
+          maxLength: 16
+          minLength: 2
+          pattern: ^[a-zA-Z-]+$
+          title: Language
+        text:
+          anyOf:
+          - type: string
+            maxLength: 4000
+          - type: 'null'
+          title: Text
+        audio:
+          anyOf:
+          - type: string
+            format: binary
+            contentMediaType: application/octet-stream
+          - type: 'null'
+          title: Audio
+      type: object
+      required:
+      - language
+      title: Body_analyze_request_api_v1_assistance_analyze_post
+    Body_create_api_v1_reports_post:
+      properties:
+        language:
+          type: string
+          maxLength: 16
+          minLength: 2
+          pattern: ^[a-zA-Z-]+$
+          title: Language
+        text:
+          anyOf:
+          - type: string
+            maxLength: 4000
+          - type: 'null'
+          title: Text
+        audio:
+          anyOf:
+          - type: string
+            format: binary
+            contentMediaType: application/octet-stream
+          - type: 'null'
+          title: Audio
+        image:
+          anyOf:
+          - type: string
+            format: binary
+            contentMediaType: application/octet-stream
+          - type: 'null'
+          title: Image
+        lat:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+        lng:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lng
+      type: object
+      required:
+      - language
+      title: Body_create_api_v1_reports_post
+    Created:
+      properties:
+        status:
+          type: string
+          enum:
+          - new
+          - assigned
+          - in_progress
+          - resolved
+          title: Status
+        id:
+          type: string
+          format: uuid
+          title: Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        assistance:
+          $ref: '#/components/schemas/Assistance'
+        location:
+          $ref: '#/components/schemas/Location'
+        tracking_token:
+          type: string
+          title: Tracking Token
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - id
+      - created_at
+      - assistance
+      - location
+      - tracking_token
+      title: Created
+    Error:
+      properties:
+        code:
+          type: string
+          title: Code
+        message:
+          type: string
+          title: Message
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - message
+      title: Error
+    Failure:
+      properties:
+        ok:
+          type: boolean
+          const: false
+          title: Ok
+          default: false
+        data:
+          type: 'null'
+          title: Data
+        error:
+          $ref: '#/components/schemas/Error'
+      additionalProperties: false
+      type: object
+      required:
+      - error
+      title: Failure
+    Health:
+      properties:
+        database:
+          type: string
+          title: Database
+        language:
+          type: string
+          title: Language
+        vision:
+          type: string
+          title: Vision
+        staff_configured:
+          type: boolean
+          title: Staff Configured
+      additionalProperties: false
+      type: object
+      required:
+      - database
+      - language
+      - vision
+      - staff_configured
+      title: Health
+    Location:
+      properties:
+        status:
+          type: string
+          enum:
+          - matched
+          - unknown
+          title: Status
+        landmark_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Landmark Id
+        landmark_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Landmark Name
+        lat:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+        lng:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lng
+        similarity:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Similarity
+        source:
+          type: string
+          enum:
+          - visual
+          - gps
+          - fused
+          - none
+          title: Source
+        candidates:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Candidates
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - landmark_id
+      - landmark_name
+      - lat
+      - lng
+      - similarity
+      - source
+      - candidates
+      title: Location
+    Report:
+      properties:
+        status:
+          type: string
+          enum:
+          - new
+          - assigned
+          - in_progress
+          - resolved
+          title: Status
+        id:
+          type: string
+          format: uuid
+          title: Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        assistance:
+          $ref: '#/components/schemas/Assistance'
+        location:
+          $ref: '#/components/schemas/Location'
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - id
+      - created_at
+      - assistance
+      - location
+      title: Report
+    Success_Assistance_:
+      properties:
+        ok:
+          type: boolean
+          const: true
+          title: Ok
+          default: true
+        data:
+          $ref: '#/components/schemas/Assistance'
+        error:
+          type: 'null'
+          title: Error
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      title: Success[Assistance]
+    Success_Created_:
+      properties:
+        ok:
+          type: boolean
+          const: true
+          title: Ok
+          default: true
+        data:
+          $ref: '#/components/schemas/Created'
+        error:
+          type: 'null'
+          title: Error
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      title: Success[Created]
+    Success_Health_:
+      properties:
+        ok:
+          type: boolean
+          const: true
+          title: Ok
+          default: true
+        data:
+          $ref: '#/components/schemas/Health'
+        error:
+          type: 'null'
+          title: Error
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      title: Success[Health]
+    Success_Location_:
+      properties:
+        ok:
+          type: boolean
+          const: true
+          title: Ok
+          default: true
+        data:
+          $ref: '#/components/schemas/Location'
+        error:
+          type: 'null'
+          title: Error
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      title: Success[Location]
+    Success_Report_:
+      properties:
+        ok:
+          type: boolean
+          const: true
+          title: Ok
+          default: true
+        data:
+          $ref: '#/components/schemas/Report'
+        error:
+          type: 'null'
+          title: Error
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      title: Success[Report]
+    Success_list_Report__:
+      properties:
+        ok:
+          type: boolean
+          const: true
+          title: Ok
+          default: true
+        data:
+          items:
+            $ref: '#/components/schemas/Report'
+          type: array
+          title: Data
+        error:
+          type: 'null'
+          title: Error
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      title: Success[list[Report]]
+    Update:
+      properties:
+        status:
+          type: string
+          enum:
+          - new
+          - assigned
+          - in_progress
+          - resolved
+          title: Status
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      title: Update
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      scheme: bearer

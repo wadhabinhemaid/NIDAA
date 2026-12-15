@@ -1,0 +1,102 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "matched",
+        "unknown"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "landmark_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Landmark Id"
+    },
+    "landmark_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Landmark Name"
+    },
+    "lat": {
+      "anyOf": [
+        {
+          "maximum": 90,
+          "minimum": -90,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Lat"
+    },
+    "lng": {
+      "anyOf": [
+        {
+          "maximum": 180,
+          "minimum": -180,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Lng"
+    },
+    "similarity": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Similarity"
+    },
+    "source": {
+      "enum": [
+        "visual",
+        "gps",
+        "fused",
+        "none"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "candidates": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Candidates",
+      "type": "array"
+    }
+  },
+  "required": [
+    "status",
+    "landmark_id",
+    "landmark_name",
+    "lat",
+    "lng",
+    "similarity",
+    "source",
+    "candidates"
+  ],
+  "title": "Location",
+  "type": "object"
+}
