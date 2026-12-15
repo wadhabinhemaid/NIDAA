@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as HTTPError
@@ -181,6 +181,13 @@ class VisitorSite(StaticFiles):
 
 
 def mount_site(application, directory):
+    operations = directory / "operations"
+    if (operations / "index.html").is_file():
+        @application.get("/operations", include_in_schema=False)
+        def operations_redirect():
+            return RedirectResponse("/operations/")
+
+        application.mount("/operations", StaticFiles(directory=operations, html=True))
     if (directory / "index.html").is_file():
         application.mount("/", VisitorSite(directory=directory, html=True))
 

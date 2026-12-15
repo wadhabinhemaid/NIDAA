@@ -30,8 +30,12 @@ How the requests reach M02's backend depends on how the dashboard is served:
 
 1. **Development or the demo laptop:** set `VITE_API_BASE` in `.env` to M02's server, for example `VITE_API_BASE=https://nidaa-staging.example`.
    Then run `npm run dev`. The Vite dev server forwards `/api` there, so the browser needs no CORS and no keys.
-2. **Deployed build:** `npm run build`, then serve `dist/` from the **same origin** as the backend.
-   This can be done by FastAPI static files or a reverse proxy that maps `/api` to the backend; agree which one with M02.
+2. **FastAPI build:** from `frontend/src/operations` run `npm ci` and `npm run build:backend`.
+   This writes `frontend/dist/operations/` with asset URLs under `/operations/`. Build it after
+   the visitor app, before starting FastAPI or building the Docker image. Leave
+   `VITE_USE_FIXTURES` unset so the dashboard calls FastAPI. From the repository root run
+   `python -m backend.demo`, then open http://127.0.0.1:8000/operations/ and enter the
+   temporary staff token printed in your terminal. Use synthetic reports only in demo mode.
    `VITE_API_BASE` is only read by the dev server, not baked into the build.
    If the team instead wants the dashboard on a different origin from the API, that needs a small change in `client.js` plus CORS on the backend.
    That is a contract-level decision for M02 and M04 together.

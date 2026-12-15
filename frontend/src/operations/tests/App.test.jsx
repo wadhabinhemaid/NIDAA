@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import fixtures from '../fixtures/reports.dev.json';
 import { App } from '../src/App.jsx';
@@ -251,6 +251,23 @@ describe('details drawer', () => {
 });
 
 describe('status change', () => {
+  it('ignores a stale poll that finishes after a successful status change', async () => {
+    let release;
+    const delayed = new Promise(resolve => { release = resolve; });
+    const snapshot = { reports: clone(), invalid: 0 };
+    const getReports = vi.fn().mockResolvedValueOnce(snapshot)
+      .mockResolvedValueOnce(snapshot).mockReturnValue(delayed);
+    const user = await signIn(fakeApi({ getReports }), { pollMs: 30 });
+    await openReport(user, R[2].id);
+    await waitFor(() => expect(getReports).toHaveBeenCalledTimes(3));
+    await user.selectOptions(screen.getByLabelText('تغيير الحالة إلى'), 'resolved');
+    await user.click(screen.getByRole('button', { name: 'تغيير الحالة' }));
+    await user.click(screen.getByRole('button', { name: 'تأكيد' }));
+    expect(await screen.findByText('تم تحديث الحالة.')).toBeInTheDocument();
+    getReports.mockImplementation(() => new Promise(() => {}));
+    await act(async () => { release(snapshot); });
+    expect(rowFor(R[2].id)).toHaveTextContent('تم الحل');
+  });
   it('requires confirmation, PATCHes, updates row, timeline and audit log', async () => {
     const api = fakeApi();
     const user = await signIn(api);

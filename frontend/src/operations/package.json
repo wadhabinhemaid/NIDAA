@@ -9,6 +9,7 @@
     "dev:fixtures": "vite --mode fixtures",
     "mock": "node dev/mock-server.mjs",
     "build": "vite build",
+    "build:backend": "vite build --base=/operations/ --outDir ../../dist/operations",
     "test": "vitest run"
   },
   "dependencies": {

@@ -107,6 +107,7 @@ function Dashboard({ api, token, pollMs, onAuthError, onLiveChange }) {
   const loadedOnce = useRef(false);
   const seq = useRef(0);
   const inflight = useRef(false);
+  const savedRevision = useRef(0);
 
   const addHistory = (id, entry) => setHistory((h) => ({ ...h, [id]: [...(h[id] ?? []), entry] }));
   const addAudit = (entry) => setAudit((a) => [{ seq: ++seq.current, at: nowIso(), ...entry }, ...a].slice(0, 50));
@@ -116,8 +117,11 @@ function Dashboard({ api, token, pollMs, onAuthError, onLiveChange }) {
   const load = useCallback(async () => {
     if (inflight.current) return;
     inflight.current = true;
+    const revision = savedRevision.current;
     try {
       const res = await api.getReports(token);
+      // A GET started before our PATCH completed can contain stale statuses.
+      if (revision !== savedRevision.current) return;
       const arrivals = [];
       for (const r of res.reports) {
         const before = knownStatus.current.get(r.id);
@@ -172,6 +176,7 @@ function Dashboard({ api, token, pollMs, onAuthError, onLiveChange }) {
       setBusyIds((s) => new Set([...s, id]));
       try {
         const updated = await api.patchReportStatus(token, id, status);
+        savedRevision.current += 1;
         knownStatus.current.set(id, updated.status);
         setReports((rs) => rs.map((r) => (r.id === id ? updated : r)));
         if (before !== updated.status) addHistory(id, { from: before, to: updated.status, at: nowIso(), by: 'you' });
