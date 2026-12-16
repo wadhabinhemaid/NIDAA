@@ -58,6 +58,24 @@ def _get_provider(settings: Settings, provider: Any | None):
     return OpenAIProvider(settings)
 
 
+def warm_up() -> None:
+    """Do the first request's one-off work ahead of time: import the OpenAI SDK, read the prompt
+    and emergency guidance, build a client. Makes NO API call (no cost, nothing sent).
+
+    Measured 2026-12-16: the first analysis in a fresh process took 8.5 s against 2.2 s warm; in the
+    backend, next to CLIP, the first visitor's request hit the 15 s limit and got a 503 (E2E S01).
+    """
+    from .modules import response_generation, understanding
+
+    understanding.system_prompt()
+    response_generation.emergency_config()
+    settings = get_settings()
+    if settings.ai_provider == "openai" and settings.openai_api_key:
+        from .providers.openai_provider import OpenAIProvider
+
+        OpenAIProvider(settings)
+
+
 def _coerce_context(context: Optional[Iterable[Any]], settings: Settings) -> list[ContextTurn]:
     if not context:
         return []

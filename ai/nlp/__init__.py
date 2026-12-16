@@ -27,3 +27,26 @@ __all__ = [
     "ProviderRateLimitError", "ProviderAuthError", "ProviderConfigError", "InvalidModelOutputError",
 ]
 __version__ = "1.0.0"
+
+
+def _preload() -> None:
+    """Run service.warm_up() in a background thread when the backend imports ai.nlp (no API call).
+    Disable with NIDAA_NLP_PRELOAD=false. Skipped under pytest. Same pattern as ai.vision."""
+    import os
+    import sys
+    import threading
+
+    if os.getenv("NIDAA_NLP_PRELOAD", "true").lower() == "false" or "pytest" in sys.modules:
+        return
+
+    def run() -> None:
+        try:
+            from .service import warm_up
+            warm_up()
+        except Exception:  # missing key/config: the request itself reports the error later
+            pass
+
+    threading.Thread(target=run, name="nidaa-nlp-preload", daemon=True).start()
+
+
+_preload()

@@ -1,0 +1,134 @@
+[
+ {
+  "id": "H0",
+  "name": "health: database, language and vision engines",
+  "status": "PASS",
+  "evidence": "{\"database\": \"ok\", \"language\": \"loaded\", \"vision\": \"loaded\", \"staff_configured\": true}"
+ },
+ {
+  "id": "S01",
+  "name": "Arabic lost visitor",
+  "status": "FAIL",
+  "evidence": "AssertionError(\"not on #camera: hash=#text main='الخطوة 1 من 3\\\\nاكتب طلبك\\\\n\\\\nأي لغة مناسبة. الجمل القصيرة أفضل.\\\\n\\\\nالخدمة غير متاحة مؤقتاً\\\\n\\\\nلم يتمكن المساعد من الرد. رسالتك محفوظة — حاول بعد قليل.\\\\n\\\\nحاول مجدداً\\\\nتعديل\\\\n\\\\nUNAVAILABLE · 503'\")"
+ },
+ {
+  "id": "S02",
+  "name": "Turkish: tr detected, Arabic translation, lost -> visitor_support, Turkish reply",
+  "status": "PASS",
+  "evidence": "200 lang=tr lost/normal route=visitor_support review=False | ar=أنا تائه ولا أعرف كيف أعود إلى فندقي. | reply=Tamam, sizi otelinize dönmeniz için yönlendirmeye yardımcı olacağım. Şu anda tam olarak nerede olduğunuzu söyl"
+ },
+ {
+  "id": "S03",
+  "name": "English emergency: medical/urgent, 997 in reply, human review",
+  "status": "PASS",
+  "evidence": "200 lang=en medical/urgent route=medical_support review=True | ar=سقط والدي وهو لا يستجيب. | reply=If anyone's life may be in danger, call 911 or the ambulance on 997 now, and ask the nearest staff member or s"
+ },
+ {
+  "id": "S04",
+  "name": "Mobility: wheelchair -> mobility, not an emergency",
+  "status": "PASS",
+  "evidence": "200 lang=ar mobility/normal route=mobility_support review=False | ar=والدتي كبيرة في السن وتحتاج إلى كرسي متحرك | reply=حسنًا، أستعد لطلب الدعم المناسب لكرسي متحرك. من فضلك أخبرني أين أنتم الآن؟"
+ },
+ {
+  "id": "S05",
+  "name": "Negation: 'no ambulance, just lost' not escalated",
+  "status": "PASS",
+  "evidence": "200 lang=ar lost/normal route=visitor_support review=False | ar=ما أحتاج إسعاف، أنا بس ضايع | reply=حسنًا، سأتعامل مع هذا على أنه طلب مساعدة لأنك ضائع. من فضلك أخبرني أين أنت الآن أو أي معلم قريب منك."
+ },
+ {
+  "id": "S06",
+  "name": "Unclear 'help me': clarification + human review, no invented emergency",
+  "status": "PASS",
+  "evidence": "200 lang=ar other/normal route=manual_review review=True | ar=ساعدني | reply=أنا هنا للمساعدة، لكن لم يتضح نوع المساعدة المطلوبة. هل تحتاج إلى مساعدة في الضياع، أو الصحة، أو الحركة، أو مش"
+ },
+ {
+  "id": "S09",
+  "name": "Landmark recognition: Quba photo -> quba_mosque",
+  "status": "PASS",
+  "evidence": "200 status=matched landmark=quba_mosque source=visual similarity=0.8719 top=[('quba_mosque', 0.8719), ('qiblatayn_mosque', 0.8634), ('jumuah_mosque', 0.8458)]"
+ },
+ {
+  "id": "S10",
+  "name": "Unknown place (Riyadh tower) -> no invented location",
+  "status": "PASS",
+  "evidence": "200 status=unknown landmark=None source=none similarity=None top=[('ghamama_mosque', 0.7641), ('masjid_nabawi', 0.7477), ('qiblatayn_mosque', 0.744)]"
+ },
+ {
+  "id": "S11a",
+  "name": "Quba photo + GPS at Quba -> fused",
+  "status": "PASS",
+  "evidence": "200 status=matched landmark=quba_mosque source=fused similarity=0.8719 top=[('quba_mosque', 0.8719), ('qiblatayn_mosque', 0.8634), ('jumuah_mosque', 0.8458)]"
+ },
+ {
+  "id": "S11b",
+  "name": "Quba photo + GPS at the Prophet's Mosque (3 km) -> conflict: GPS only, no landmark",
+  "status": "PASS",
+  "evidence": "200 status=unknown landmark=None source=gps similarity=None top=[('quba_mosque', 0.8719), ('qiblatayn_mosque', 0.8634), ('jumuah_mosque', 0.8458)]"
+ },
+ {
+  "id": "S12",
+  "name": "Mic / camera / GPS denied -> type, upload, continue without",
+  "status": "PASS",
+  "evidence": "mic alt=True camera upload=True gps continue=True | 'Step 2 of 3\\nShow us where you are\\n\\nPoint at a gate, sign, minaret or building nearby.\\n\\nNo camera found. You can upload a'"
+ },
+ {
+  "id": "S13",
+  "name": "Backend 503 and network loss -> clear message, text kept, retry succeeds",
+  "status": "PASS",
+  "evidence": "503 msg=True retry resent text=True then reached #camera | network msg: 'Step 1 of 3\\nWrite your request\\n\\nAny language is fine. Short sentences work best.\\n\\nNo connection\\n\\nChe'"
+ },
+ {
+  "id": "S14",
+  "name": "OpenAI rejects the key -> 503, no fabricated AI result",
+  "status": "PASS",
+  "evidence": "503 {\"code\": \"UNAVAILABLE\", \"message\": \"Provider failed or timed out\"}"
+ },
+ {
+  "id": "S07",
+  "name": "Voice pipeline (Turkish WAV played as the microphone) -> transcript + tr + analysis shown",
+  "status": "PASS",
+  "evidence": "200 transcript='Dizim ağrıyor, uzun yürüyemiyorum. Otele kadar araç var mı?' tr mobility/normal | error=''"
+ },
+ {
+  "id": "S07-label",
+  "name": "AI observation: ho-tr-07 gold label is mobility",
+  "status": "PASS",
+  "evidence": "model category=mobility (single live sample, not a metric)"
+ },
+ {
+  "id": "S08",
+  "name": "Audio with no speech (synthetic noise) -> rejected, localized re-record guidance + 997, nothing invented",
+  "status": "PASS",
+  "evidence": "422 transcript='' None None/None | error='لم يكن التسجيل واضحًا بما يكفي لفهمه. فضلًا أعد التسجيل وأنت قريب من الجوال، أو اكتب طلبك. إذا كان هناك خطر على الحياة فاتصل الآن بالرقم 911 أو بالإسع'"
+ },
+ {
+  "id": "S20",
+  "name": "MAIN DEMO: Turkish voice + Quba photo + GPS -> report -> staff -> tracking",
+  "status": "PASS",
+  "evidence": "voice 200 'Otelimin yolunu bulamıyorum. Adı Elaf Taybah.' lang=tr lost/normal; photo 200 quba_mosque fused sim=0.8719; report 201 f03bf274-78d0-47aa-8c53-8ece50227a39"
+ },
+ {
+  "id": "S15",
+  "name": "lifecycle",
+  "status": "FAIL",
+  "evidence": "Error('Locator.inner_text: Error: strict mode violation: locator(\"li[data-state=current]\") resolved to 2 elements:\\n    1) <li aria-current=\"step\" data-state=\"current\">…</li> aka get_by_text(\"4Yardımı takip edin\")\\n    2) <li aria-current=\"step\" data-state=\"current\">…</li> aka get_by_role(\"listitem\"lements:\n    1) <li aria-current=\"step\" data-state=\"current\">…</li> aka get_by_text(\"4Yardımı takip edin\")\n    2) <li aria-current=\"step\" data-state=\"current\">…</li> aka get_by_role(\"listitem\").filter(has_text=\"Çözüldü — Güncel durumBu\")\n\nCall log:\n  - waiting for locator(\"li[data-state=current]\")\n\n"
+ },
+ {
+  "id": "S16",
+  "name": "3 visitors: own token works, other tokens 403, visitor token cannot list, status isolated",
+  "status": "PASS",
+  "evidence": "own=True cross=[403, 403] visitor-list=403 statuses=['new', 'assigned', 'new']"
+ },
+ {
+  "id": "S18",
+  "name": "Double tap on 'Confirm and send' -> exactly one report",
+  "status": "PASS",
+  "evidence": "reports before=16 after=17"
+ },
+ {
+  "id": "S19",
+  "name": "No off-screen text, 6 screens x 9 widths (320-1920) x ar/en/tr",
+  "status": "PASS",
+  "evidence": "27 layouts clean"
+ }
+]

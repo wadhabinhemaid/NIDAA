@@ -492,7 +492,8 @@ def run(args) -> None:
                     vpage.wait_for_timeout(1500)
                 vtxt = vpage.inner_text("main")
                 shot(vpage, out, "15-tracking-resolved")
-                cur = vpage.locator("li[data-state=current]").inner_text() if vpage.locator("li[data-state=current]").count() else ""
+                tl = vpage.locator("li[data-state=current] .v-tl__title")  # tracking timeline (the step bar also marks a current step)
+                cur = tl.first.inner_text() if tl.count() else ""
                 good = seen == ["assigned", "in_progress", "resolved"] and fields_ok and bool(cur)
                 record("S15", "Lifecycle new->assigned->in_progress->resolved via dashboard UI; visitor sees it",
                        "PASS" if good else "FAIL",
@@ -519,6 +520,8 @@ def run(args) -> None:
             for txt in ("Kayboldum, grubumu bulamıyorum.", "I need a wheelchair at gate 21", "أحتاج صيدلية قريبة"):
                 st, body = api.call("POST", "/api/v1/reports", form={"language": "tr" if "Kay" in txt else ("ar" if "أ" in txt else "en"),
                                                                     "text": txt})
+                if st != 201:
+                    raise AssertionError(f"report creation returned {st}: {json.dumps(body.get('error'), ensure_ascii=False)[:200]}")
                 made.append(body["data"])
             tokens = [m["tracking_token"] for m in made]
             own = all(api.call("GET", f"/api/v1/reports/{m['id']}", m["tracking_token"])[0] == 200 for m in made)

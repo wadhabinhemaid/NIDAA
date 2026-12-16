@@ -247,6 +247,27 @@ def test_short_real_requests_are_not_rejected_as_hallucination(settings, transcr
     assert res["original_text"] == transcript
 
 
+def test_warm_up_makes_no_api_call(monkeypatch):
+    """warm_up() prepares the first request without spending or sending anything."""
+    from ai.nlp import service
+    from ai.nlp.providers import openai_provider
+
+    built = []
+
+    class Spy:
+        def __init__(self, settings, *a, **k):
+            built.append(settings)
+
+        def __getattr__(self, name):
+            raise AssertionError(f"warm_up must not call the provider ({name})")
+
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")
+    monkeypatch.setenv("AI_PROVIDER", "openai")
+    monkeypatch.setattr(openai_provider, "OpenAIProvider", Spy)
+    service.warm_up()
+    assert len(built) == 1
+
+
 def test_transcription_provider_failure(settings):
     prov = MockProvider(analysis=make_analysis(), transcribe_exc=ProviderUnavailableError("down"))
     with pytest.raises(ProviderUnavailableError):
