@@ -1,6 +1,10 @@
 // Visitor copy — Arabic, English, Turkish. Short, plain sentences for elderly and second-language readers.
 export const strings = {
   en: {
+    directions: 'Get directions', destination: 'Place and city', otherPlace: 'Another destination',
+    womenRawda: 'Rawdah visit for women', gate37: 'Southern courtyards facing Makkah Gate (37)',
+    rawdaNote: 'Check that Maps shows Makkah Gate at the Prophet’s Mosque. On arrival, follow the women’s route on your Nusuk permit and local signs.',
+    gateSource: 'Entry announcement', startWalk: 'Walking directions in Google Maps',
     brandTagline: 'When words fail, places speak.',
     prototypeFooter: 'NIDAA is a prototype built for Madinah Thon 2026. It is not an official government service.',
     // language
@@ -115,6 +119,10 @@ export const strings = {
   },
 
   ar: {
+    directions: 'دلّني على الطريق', destination: 'اسم المكان والمدينة', otherPlace: 'وجهة أخرى',
+    womenRawda: 'الروضة الشريفة للنساء', gate37: 'الساحات الجنوبية أمام باب مكة (٣٧)',
+    rawdaNote: 'تأكدي أن الوجهة في الخرائط هي باب مكة بالمسجد النبوي. عند الوصول اتبعي مسار النساء الموضح في تصريح نسك واللوحات الميدانية.',
+    gateSource: 'تعليمات الدخول المنشورة', startWalk: 'اتجاهات المشي في خرائط Google',
     brandTagline: 'حين تعجز الكلمات، يتحدث المكان',
     prototypeFooter: 'نداء نموذج أولي طُوّر لهاكاثون المدينة ثون 2026، وليس خدمة حكومية رسمية.',
     langTitle: 'اختر لغتك', langSub: 'يمكنك تغييرها في أي وقت.', langContinue: 'متابعة', language: 'اللغة',
@@ -215,6 +223,10 @@ export const strings = {
   },
 
   tr: {
+    directions: 'Yol tarifi al', destination: 'Yer ve şehir adı', otherPlace: 'Başka bir hedef',
+    womenRawda: 'Kadınlar için Ravza ziyareti', gate37: 'Mekke Kapısı (37) önündeki güney avluları',
+    rawdaNote: 'Haritada Mescid-i Nebevî’nin Mekke Kapısı’nı kontrol edin. Varınca Nusuk izninizdeki ve tabelalardaki kadınlar güzergâhını izleyin.',
+    gateSource: 'Giriş duyurusu', startWalk: 'Google Haritalar’da yaya yol tarifi',
     brandTagline: 'Kelimeler yetmediğinde, mekânlar konuşur.',
     prototypeFooter: 'NIDAA, Madinah Thon 2026 için geliştirilmiş bir prototiptir. Resmî bir devlet hizmeti değildir.',
     langTitle: 'Dilinizi seçin', langSub: 'İstediğiniz zaman değiştirebilirsiniz.', langContinue: 'Devam', language: 'Dil',

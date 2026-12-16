@@ -47,6 +47,17 @@ it('discards GPS when skipped', () => {
   click('continueNoLocation');
   expect(state.patchDraft.mock.calls[0][0].gps).toBeNull();
 });
+it('offers walking directions without embedding device coordinates in the link', () => {
+  open(success);
+  const url = new URL(el.querySelector('.v-directions__walk').href);
+  expect(url.hostname).toBe('www.google.com');
+  expect(url.searchParams.get('destination')).toContain('باب مكة 37');
+  expect(url.searchParams.get('travelmode')).toBe('walking');
+  expect(url.searchParams.has('origin')).toBe(false);
+  const select = el.querySelector('select');
+  act(() => { select.value = 'other'; select.dispatchEvent(new Event('change', { bubbles: true })); });
+  expect(el.querySelector('.v-directions__walk')).toBeNull();
+});
 it('allows manual selection and retry after denial', () => {
   open(vi.fn().mockImplementationOnce((ok, fail) => fail({ code: 1 })).mockImplementation(success));
   expect(el.textContent).toContain('placePin');

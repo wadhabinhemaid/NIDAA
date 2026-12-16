@@ -5,6 +5,7 @@ import { Check, MapPinned, RotateCcw, ArrowRight, Camera, ChevronDown } from 'lu
 import { GlassSurface, PrimaryButton, NidaaOrb } from '../../shared/ui/index.js';
 import Shell from '../components/Shell.jsx';
 import LocationMap from '../components/LocationMap.jsx';
+import Directions from '../components/Directions.jsx';
 import { landmarkById, landmarkName } from '../demo/landmarks.js';
 import { useVisitor } from '../state/VisitorContext.jsx';
 
@@ -115,6 +116,7 @@ export default function LocationScreen() {
                 </div>
               </div>
             )}
+            {!picking && <Directions />}
             <div className="v-actions">
               {mode === 'picking' ? <PrimaryButton variant="glass" onClick={() => setPicking(false)}>{t('cancel')}</PrimaryButton>
                 : mode === 'unknown' ? (

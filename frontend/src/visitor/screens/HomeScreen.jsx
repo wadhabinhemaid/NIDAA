@@ -2,6 +2,7 @@ import { Mic, Camera, Keyboard, ListChecks, Siren, ChevronRight, ShieldCheck } f
 import { NidaaOrb, PrimaryButton, ArchFrame, stagger } from '../../shared/ui/index.js';
 import Shell from '../components/Shell.jsx';
 import { useVisitor } from '../state/VisitorContext.jsx';
+import Directions from '../components/Directions.jsx';
 
 export default function HomeScreen() {
   const { t, go, resetDraft, recent } = useVisitor();
@@ -28,6 +29,7 @@ export default function HomeScreen() {
           <div className="nd-rise" style={stagger(4)}>
             <PrimaryButton size="lg" block icon={Mic} onClick={() => start('voice')}>{t('speak')}</PrimaryButton>
           </div>
+          <Directions />
           <div className="v-home__tiles">
             {tiles.map((x, i) => (
               <button key={x.id} type="button" className="v-tile nd-rise" style={stagger(5 + i)} onClick={x.on}>

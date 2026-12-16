@@ -3,6 +3,7 @@ import { Send } from 'lucide-react';
 import { NidaaOrb, PrimaryButton, stagger } from '../../shared/ui/index.js';
 import Shell, { StepProgress, DemoNote } from '../components/Shell.jsx';
 import AssistanceReview from '../components/AssistanceReview.jsx';
+import Directions from '../components/Directions.jsx';
 import InlineError from './InlineError.jsx';
 import { services } from '../services/index.js';
 import { useVisitor } from '../state/VisitorContext.jsx';
@@ -74,6 +75,7 @@ export default function ReviewScreen() {
             <AssistanceReview assistance={draft.assistance} location={draft.confirmedLocation} imageUrl={draft.imageUrl}
               editing={editing} reanalyzing={reanalyzing} onEdit={() => setEditing(true)} onCancelEdit={() => { setEditing(false); setEditError(null); }}
               onSaveEdit={saveEdit} onAddLocation={() => go('camera')} />
+            {!editing && draft.assistance.category === 'lost' && <Directions expanded={/روض[ةه]|raw[dz]a|ravza/i.test(draft.assistance.original_text)} />}
             {editError && <InlineError error={editError} onRetry={() => setEditError(null)} />}
             <div className="v-review__submit nd-rise" style={stagger(5)}>
               <PrimaryButton size="lg" block icon={Send} onClick={submit} disabled={editing || phase === 'sending'}>{t('confirmSubmit')}</PrimaryButton>

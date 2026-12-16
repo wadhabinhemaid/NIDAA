@@ -488,3 +488,11 @@
 .v-orbstates__item { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
 .v-orbstates__item figcaption { display: grid; gap: 2px; font-size: var(--nd-fs-xs); color: var(--nd-text-muted); }
 .v-orbstates__item strong { color: var(--nd-emerald-800); font-size: var(--nd-fs-sm); }
+.v-directions { border: 1px solid currentColor; border-radius: 18px; text-align: start; min-width: 0; }
+.v-directions summary { padding: 14px 18px; cursor: pointer; font-weight: 700; }
+.v-directions summary svg { vertical-align: middle; margin-inline: 6px; }
+.v-directions > div { padding: 0 16px 16px; }
+.v-directions .nd-input { width: 100%; min-width: 0; }
+.v-directions option { background: white; color: #103d34; }
+.v-directions a { color: inherit; text-decoration: underline; }
+.v-directions a.v-directions__walk { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; border-radius: 14px; background: #086b59; color: white; font-weight: 700; text-decoration: none; }
