@@ -15,6 +15,8 @@ export default function ReviewScreen() {
   const [reanalyzing, setReanalyzing] = useState(false);
   const [editError, setEditError] = useState(null);
   const ctrl = useRef(null);
+  // Synchronous guard: two fast taps can both run before React re-renders the disabled button.
+  const sending = useRef(false);
   useEffect(() => { if (!draft.assistance) go('voice', { replace: true }); }, [draft.assistance, go]);
   useEffect(() => () => ctrl.current?.abort(), []);
   if (!draft.assistance) return null;
@@ -25,10 +27,13 @@ export default function ReviewScreen() {
     catch (e) { setEditError(e); } finally { setReanalyzing(false); }
   };
   const submit = async () => {
+    if (sending.current) return;
+    sending.current = true;
     setPhase('sending'); setError(null);
     ctrl.current = new AbortController();
     try {
-      // The backend re-analyses from the same fields. Only device GPS goes into lat/lng.
+      // Same fields as the review. The backend reuses its own analysis of identical input (no
+      // second AI call, same classification the visitor saw). Only device GPS goes into lat/lng.
       const report = await services.createReport({
         text: draft.audio ? undefined : (draft.assistance.original_text || draft.text), audio: draft.audio,
         language: lang, image: draft.image, demoPhotoId: draft.demoPhotoId,
@@ -39,6 +44,7 @@ export default function ReviewScreen() {
       if (report.tracking_token) setRecent({ id: report.id, token: report.tracking_token, at: report.created_at });
       go('sent', { replace: true });
     } catch (e) {
+      sending.current = false; // nothing was saved: the visitor may try again
       if (e.kind === 'cancelled') { setPhase('review'); return; }
       setError(e); setPhase('error');
     }

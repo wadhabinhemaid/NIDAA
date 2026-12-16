@@ -34,6 +34,9 @@ HALLUCINATION_PATTERNS = [
     r"^\W*(شكرا|شكراً) (لكم )?(على|علي) (المشاهدة|المتابعة)\W*$",
     r"^\W*(altyazı|abone ol)",
     r"^\W*(you|bye|\.+|…)\W*$",
+    # A lone label such as "context:" or "Transcript:" - the live STT model returned exactly this, with
+    # high confidence, for a browser recording of pure noise (E2E S08). Nobody asks for help that way.
+    r"^\W*\w+\s*:\W*$",
 ]
 _HALLU = [re.compile(p, re.IGNORECASE) for p in HALLUCINATION_PATTERNS]
 

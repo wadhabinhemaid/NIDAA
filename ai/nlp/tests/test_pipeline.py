@@ -230,11 +230,42 @@ def test_audio_too_large(settings):
         analyze_assistance(audio=wav_bytes(), audio_filename="x.wav", provider=MockProvider(analysis=make_analysis()), settings=small)
 
 
-@pytest.mark.parametrize("transcript", ["", "  ", "Thanks for watching!", "اشتركوا في القناة"])
+@pytest.mark.parametrize("transcript", ["", "  ", "Thanks for watching!", "اشتركوا في القناة",
+                                        # Real output of the live STT model on a browser recording of pure noise
+                                        # (E2E S08, 2026-12-16), with avg_logprob -0.12: the confidence gate passes it.
+                                        "context:", "Transcript:"])
 def test_transcription_failure_or_hallucination(settings, transcript):
     with pytest.raises(AudioUnintelligibleError):
         analyze_assistance(audio=wav_bytes(), audio_filename="x.wav",
                            provider=MockProvider(analysis=make_analysis(), transcript=transcript), settings=settings)
+
+
+@pytest.mark.parametrize("transcript", ["Gate 5", "Help: I am lost", "بوابة ٥"])
+def test_short_real_requests_are_not_rejected_as_hallucination(settings, transcript):
+    res = analyze_assistance(audio=wav_bytes(), audio_filename="x.wav",
+                             provider=MockProvider(analysis=make_analysis(), transcript=transcript), settings=settings)
+    assert res["original_text"] == transcript
+
+
+def test_warm_up_makes_no_api_call(monkeypatch):
+    """warm_up() prepares the first request without spending or sending anything."""
+    from ai.nlp import service
+    from ai.nlp.providers import openai_provider
+
+    built = []
+
+    class Spy:
+        def __init__(self, settings, *a, **k):
+            built.append(settings)
+
+        def __getattr__(self, name):
+            raise AssertionError(f"warm_up must not call the provider ({name})")
+
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")
+    monkeypatch.setenv("AI_PROVIDER", "openai")
+    monkeypatch.setattr(openai_provider, "OpenAIProvider", Spy)
+    service.warm_up()
+    assert len(built) == 1
 
 
 def test_transcription_provider_failure(settings):

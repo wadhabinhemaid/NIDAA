@@ -80,7 +80,10 @@ export function useRecorder() {
       }, 200);
     } catch (e) {
       cleanup();
-      setStatus(e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? 'denied' : e?.name === 'NotFoundError' ? 'unsupported' : 'error');
+      // NotSupportedError: no usable capture (insecure origin, locked-down or headless browser). It is the
+      // same situation for the visitor as "no microphone": offer typing, not a misleading server error.
+      setStatus(e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? 'denied'
+        : e?.name === 'NotFoundError' || e?.name === 'NotSupportedError' ? 'unsupported' : 'error');
     }
   }, [status, cleanup]);
 

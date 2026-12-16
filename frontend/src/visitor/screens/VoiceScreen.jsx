@@ -62,7 +62,7 @@ export default function VoiceScreen() {
   };
 
   const orbState = phase === 'analyzing' || phase === 'preparing' ? 'processing' : phase === 'error' || status === 'denied' || status === 'tooShort' ? 'error' : recording ? 'listening' : status === 'recorded' ? 'confirm' : 'idle';
-  const label = { idle: t('tapToSpeak'), requesting: t('tapToSpeak'), recording: t('listening'), recorded: t('recorded'), tooShort: t('voiceTooShort'), error: t('serverTitle'), denied: t('micDeniedTitle'), unsupported: t('micUnsupported') }[status];
+  const label = { idle: t('tapToSpeak'), requesting: t('tapToSpeak'), recording: t('listening'), recorded: t('recorded'), tooShort: t('voiceTooShort'), error: t('micUnsupported'), denied: t('micDeniedTitle'), unsupported: t('micUnsupported') }[status];
   const canAnalyze = simulated ? status === 'recorded' && transcript.trim() : status === 'recorded' && rec.blob;
 
   return (
@@ -90,10 +90,10 @@ export default function VoiceScreen() {
         )}
         {phase === 'error' && <InlineError error={error} onRetry={analyze} extraActions={[{ label: t('typeInstead'), variant: 'glass', icon: Keyboard, onClick: () => go('text') }]} />}
 
-        {phase === 'input' && (status === 'denied' || status === 'unsupported') && (
+        {phase === 'input' && (status === 'denied' || status === 'unsupported' || status === 'error') && (
           <GlassSurface pad="md" variant="strong" className="nd-rise">
             <ErrorState icon={MicOff} title={status === 'denied' ? t('micDeniedTitle') : t('micUnsupported')} message={status === 'denied' ? t('micDeniedMsg') : null}
-              actions={[{ label: t('typeInstead'), icon: Keyboard, onClick: () => go('text') }, ...(status === 'denied' && !forcedDenied ? [{ label: t('retry'), icon: RotateCcw, onClick: () => { rec.reset(); rec.start(); } }] : [])]} />
+              actions={[{ label: t('typeInstead'), icon: Keyboard, onClick: () => go('text') }, ...((status === 'denied' && !forcedDenied) || status === 'error' ? [{ label: t('retry'), icon: RotateCcw, onClick: () => { rec.reset(); rec.start(); } }] : [])]} />
           </GlassSurface>
         )}
 

@@ -23,6 +23,7 @@ export default defineConfig(({ mode }) => {
       host: true,
       proxy: { '/api': { target: env.VITE_API_TARGET || 'http://localhost:8000', changeOrigin: true } },
     },
-    test: { environment: 'jsdom' },
+    // Visitor + shared UI tests only; the operations dashboard has its own package and test setup.
+    test: { environment: 'jsdom', include: ['src/visitor/**/*.test.{js,jsx}', 'src/shared/**/*.test.{js,jsx}'] },
   };
 });

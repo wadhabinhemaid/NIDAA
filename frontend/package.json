@@ -8,6 +8,7 @@
     "dev:api": "vite --mode api",
     "build": "vite build --mode api",
     "build:demo": "vite build",
+    "build:all": "vite build --mode api && npm --prefix src/operations run build:backend",
     "build:preview": "vite build --mode preview --outDir dist-preview",
     "preview": "vite preview",
     "test": "vitest run"

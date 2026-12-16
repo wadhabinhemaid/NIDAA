@@ -21,7 +21,7 @@ jobs:
           cache-dependency-path: |
             backend/requirements.txt
             ai/nlp/requirements-runtime.txt
-      - run: python -m pip install -r backend/requirements.txt -r ai/nlp/requirements-runtime.txt numpy==2.5.5
+      - run: python -m pip install -r backend/requirements.txt -r ai/nlp/requirements-runtime.txt jiwer==4.0.0
       - run: python -m pip check
       - run: python -m pytest -q
   operations:
@@ -43,3 +43,51 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build:backend
+  visitor:
+    name: Visitor app tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - name: Production build talks to the real backend, never demo data
+        run: grep -q '/api/v1' dist/assets/*.js
+  container:
+    name: Verify team image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t nidaa-team .
+      - name: Test packaged M01 fixtures and M05 GPS offline
+        run: |
+          docker run --rm -i --network none -e AI_PROVIDER=fixture -e DEMO_MODE=true -e NIDAA_VISION_PRELOAD=false nidaa-team python - <<'PY'
+          import json, pathlib
+          from ai.nlp import analyze_assistance
+          from ai.vision import analyze_location
+          text = json.loads(pathlib.Path("ai/nlp/contracts/fixtures/assistance_lost.json").read_text())["request"]["text"]
+          assert analyze_assistance(text=text, language="tr")["category"] == "lost"
+          assert analyze_location(lat=0, lng=0)["source"] == "gps"
+          assert pathlib.Path("ai/vision/data/index.npz").is_file()
+          assert pathlib.Path("frontend/dist/operations/index.html").is_file()
+          assert pathlib.Path("frontend/dist/index.html").is_file()  # M03 visitor app
+          for f in ("ai/nlp/data/emergency_guidance.json", "ai/vision/landmarks.json"):
+              assert pathlib.Path(f).is_file(), f
+          assert list(pathlib.Path("ai/nlp/prompts").glob("*.md")), "M01 prompts missing"
+          import torch, transformers  # M05 CLIP runtime is in the image (WITH_CLIP=true default)
+          print("image OK: torch", torch.__version__, "transformers", transformers.__version__)
+          PY

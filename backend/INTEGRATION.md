@@ -1,5 +1,27 @@
 # اختبار تكامل نداء — M02
 
+## تشغيل وحدات الفريق معاً على الجهاز
+
+من جذر المشروع شغّل الأوامر التالية. يتطلب بناء اللوحة Node.js وnpm. يتطلب التشغيل الأول تنزيل نموذج CLIP من Hugging Face إذا لم يكن محفوظاً محلياً.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt torch==2.15.0 transformers==4.57.6
+npm --prefix frontend/src/operations ci --ignore-scripts
+npm --prefix frontend/src/operations run build:backend
+.\.venv\Scripts\python.exe -m backend.team
+```
+
+يستخدم المشغّل المحلي ملف رمز الموظف الموصوف في [دليل Docker](HOSTING.md) أو متغير STAFF_TOKEN_FILE.
+افتح [لوحة العمليات](http://127.0.0.1:8014/operations/) و[نموذج إرسال البلاغ](http://127.0.0.1:8014/docs).
+واجهة الزائر لم تصل بعد. لاختبار نص تركي اختر tr واستخدم النص المطابق للعينة تماماً
+`Kayboldum, grubumu bulamıyorum.` مع صورة [مسجد قباء](../ai/vision/data/test/quba_mosque/Masjid_al-Quba_6171318123_.jpg).
+لتجربة المسار كاملاً وقراءة الحالة بعد كل تحديث نفذ `node backend/check_team.mjs` في نافذة ثانية. ينشئ الاختبار بلاغاً تجريبياً جديداً ويغلقه عبر عميل عمليات M04.
+
+عند غياب مفتاح اللغة يستخدم المشغّل عيّنات M01 الخمس المحددة فقط. النصوص الأخرى والصوت تحتاج OPENAI_API_KEY على الخادم. لتفعيلها اضبط AI_PROVIDER=openai والمفتاح في بيئة المشغّل، وأعد تشغيله. لا تُدخل المفتاح في الواجهة أو المستودع. الاختبار لا يقيس دقة الترجمة.
+
+محرك الصور يعمل محلياً بفهرس M05. القيمة 0.9348 درجة تشابه للصورة المختبرة ولا تمثل نسبة دقة عامة.
+نسخة Docker الخفيفة تبقى للتجربة. بناء الصور الفعلي يتطلب `--build-arg WITH_CLIP=true` والذاكرة الكافية لتنزيل وتشغيل الأوزان.
+
 من جذر المشروع شغّل الاختبارات في PowerShell
 
 ```powershell

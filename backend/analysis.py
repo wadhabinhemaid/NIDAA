@@ -1,6 +1,10 @@
 import asyncio
+import logging
+import hashlib
 import os
+import time
 import wave
+from collections import OrderedDict
 from importlib import import_module
 from io import BytesIO
 
@@ -12,8 +16,89 @@ from .models import Assistance, Location
 TIMEOUT_SECONDS = 15
 
 
+def timeout_seconds():
+    """Per-request limit for an engine call. Default 15 s (the team contract). OpenAI speech-to-text
+    latency is uneven (measured 2026-12-16: 5.5 s to 29 s for the same 5 s clip), so a deployment may
+    raise it with NIDAA_ANALYSIS_TIMEOUT_SECONDS (5-60). Beyond the limit the visitor gets a 503 -
+    never an invented result."""
+    raw = os.getenv("NIDAA_ANALYSIS_TIMEOUT_SECONDS", "").strip()
+    try:
+        return min(max(float(raw), 5.0), 60.0) if raw else TIMEOUT_SECONDS
+    except ValueError:
+        return TIMEOUT_SECONDS
+# uvicorn's logger is configured by the server, so these lines reach the console/log file.
+log = logging.getLogger("uvicorn.error")
+
+# The visitor app analyses a request (review screen), then sends the same fields to /reports.
+# Without this, every report cost a second OpenAI call and could be classified differently from
+# what the visitor reviewed. The server keeps ITS OWN result for byte-identical inputs only: the
+# client never supplies a classification. Keys are SHA-256 digests; raw audio/images are not kept.
+CACHE_MAX = 256
+_cache: OrderedDict = OrderedDict()
+
+
+def cache_seconds():
+    try:
+        return max(0.0, float(os.getenv("NIDAA_ANALYSIS_CACHE_SECONDS", "900")))
+    except ValueError:
+        return 900.0
+
+
+def cache_key(kind, fn, inputs):
+    digest = hashlib.sha256(f"{kind}|{getattr(fn, '__module__', '')}|{id(fn)}".encode())
+    for name in sorted(inputs):
+        value = inputs[name]
+        digest.update(name.encode() + b"=")
+        digest.update(value if isinstance(value, bytes) else repr(value).encode())
+        digest.update(b"\0")
+    return digest.digest()
+
+
+def cached(key):
+    hit = _cache.get(key)
+    if hit is None:
+        return None
+    expires, output = hit
+    if expires < time.monotonic():
+        _cache.pop(key, None)
+        return None
+    return output.model_copy(deep=True)
+
+
+def remember(key, output):
+    ttl = cache_seconds()
+    if ttl <= 0:
+        return
+    _cache[key] = (time.monotonic() + ttl, output.model_copy(deep=True))
+    _cache.move_to_end(key)
+    while len(_cache) > CACHE_MAX:
+        _cache.popitem(last=False)
+
+
 def fixtures():
     return os.getenv("USE_FIXTURES", "").lower() == "true"
+
+
+def sample_language():
+    return os.getenv("AI_PROVIDER", "").strip().lower() == "fixture"
+
+
+def provider_status(kind):
+    fn = engine(kind)
+    if not callable(fn):
+        return fn or "unavailable"
+    if kind == "assistance" and fn.__module__.startswith("ai.nlp"):
+        from ai.nlp import get_settings
+        settings = get_settings()
+        if settings.ai_provider == "fixture":
+            return "fixture" if settings.demo_mode else "unavailable"
+        if not settings.has_api_key:
+            return "unavailable"
+    if kind == "location" and fn.__module__.startswith("ai.vision"):
+        from ai.vision import engine as vision
+        if vision._engine is None:
+            return "not_ready"
+    return "loaded"
 
 
 def engine(kind):
@@ -30,24 +115,35 @@ def engine(kind):
 
 async def invoke(kind, model, **inputs):
     try:
-        async with asyncio.timeout(TIMEOUT_SECONDS):
+        limit = timeout_seconds()
+        async with asyncio.timeout(limit):
             fn = await asyncio.to_thread(engine, kind)
             if not callable(fn):
                 raise RuntimeError("Provider unavailable")
+            key = cache_key(kind, fn, inputs) if cache_seconds() > 0 else None
+            if key is not None and (hit := cached(key)) is not None:
+                return hit
             if asyncio.iscoroutinefunction(fn):
                 result = await fn(**inputs)
             else:
                 result = await asyncio.to_thread(fn, **inputs)
             output = model.model_validate(result, strict=True)
             output.model_dump_json()
+            if key is not None:
+                remember(key, output)
             return output
     except TimeoutError:
+        log.warning("NIDAA %s: timed out after %d s", kind, limit)
         raise HTTPException(503, "Provider timed out") from None
     except Exception as exc:
+        # Metadata only: the error type and its code - never the visitor's text, audio, image or a key.
+        log.warning("NIDAA %s failed: %s %s", kind, type(exc).__name__, getattr(exc, "code", ""))
         if visitor_error(exc):
-            # The engine rejected the visitor's input (e.g. unclear audio). Its message is written for
-            # the visitor, in their language, with emergency numbers, so pass it on as 422.
-            raise HTTPException(422, exc.message) from None
+            # M01 (language) messages are written for the visitor, in their language, with the
+            # emergency numbers (e.g. unclear audio), so they are passed on. Other engines' input
+            # errors may carry internal details, so the visitor only sees a generic 422.
+            message = exc.message if kind == "assistance" else "Invalid input for " + kind
+            raise HTTPException(422, message) from None
         raise HTTPException(503, "Provider failed or timed out") from None
 
 
@@ -112,7 +208,7 @@ async def assistance(inputs):
 
 
 async def location(inputs):
-    if inputs["image"] is not None and not fixtures():
+    if not fixtures() and (inputs["image"] is not None or inputs["lat"] is not None):
         result = await invoke("location", Location, **inputs)
         if result.source in ("gps", "fused") and inputs["lat"] is None:
             raise HTTPException(503, "Unexpected GPS result")

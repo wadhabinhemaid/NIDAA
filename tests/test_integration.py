@@ -19,6 +19,43 @@ API = "/api/v1"
 STAFF = {"Authorization": "Bearer integration-test"}
 
 
+def test_team_language_and_gps_to_staff(tmp_path, monkeypatch):
+    """Real M01 fixture provider and M05 GPS, with no network or model download."""
+    monkeypatch.setenv("DB_PATH", str(tmp_path / "team.db"))
+    monkeypatch.setenv("STAFF_TOKEN", "integration-test")
+    monkeypatch.setenv("USE_FIXTURES", "false")
+    monkeypatch.setenv("AI_PROVIDER", "fixture")
+    monkeypatch.setenv("DEMO_MODE", "true")
+    data = json.loads(Path("ai/nlp/contracts/fixtures/assistance_lost.json")
+                      .read_text(encoding="utf8"))["request"]
+    with TestClient(app) as client:
+        reply = client.post(API + "/reports", data=dict(data, language="tr", lat=0, lng=0))
+        assert reply.status_code == 201
+        assert reply.headers["X-NIDAA-Mode"] == "language-fixture"
+        report = reply.json()["data"]
+        assert report["assistance"]["category"] == "lost"
+        assert report["assistance"]["language"] == "tr"
+        assert report["location"]["source"] == "gps"
+        assert report["location"]["status"] == "unknown"
+        report.pop("tracking_token")
+        assert client.get(API + "/reports", headers=STAFF).json()["data"] == [report]
+        monkeypatch.setenv("AI_PROVIDER", "openai")
+        assert client.get(API + "/reports", headers=STAFF).json()["data"] == []
+
+
+def test_team_input_error_is_not_outage(providers):
+    from ai.vision.engine import VisionInputError
+    client, _, vision = providers
+
+    def invalid(**kwargs):
+        raise VisionInputError("private details")
+
+    vision.analyze_location = invalid
+    response = client.post(API + "/location/analyze", files={"image": photo()})
+    assert response.status_code == 422
+    assert "private details" not in response.text
+
+
 def sample(name):
     path = Path("contracts/fixtures") / f"{name}.fixture.json"
     return json.loads(path.read_text(encoding="utf8"))["data"]
@@ -118,7 +155,8 @@ def test_failed_analysis_never_saves_partial_report(providers, monkeypatch, fail
     if failure == "missing":
         del nlp.analyze_assistance
     if failure == "timeout":
-        monkeypatch.setattr(analysis, "TIMEOUT_SECONDS", 0.1)
+        monkeypatch.delenv("NIDAA_ANALYSIS_TIMEOUT_SECONDS", raising=False)
+    monkeypatch.setattr(analysis, "TIMEOUT_SECONDS", 0.1)
     vision.analyze_location = invalid
     result = client.post(API + "/reports", data={"language":"tr", "text":"Kayboldum"},
                          files={"image":photo()})
@@ -160,3 +198,68 @@ def test_operations_mount(tmp_path, visitor):
         assert client.get("/docs").is_success
         if visitor:
             assert client.get("/").text == "visitor"
+
+
+def test_report_reuses_the_reviewed_analysis_instead_of_a_second_ai_call(providers):
+    """Review screen (analyze) then send (reports) with identical input = one engine call, and the
+    saved report carries exactly what the visitor reviewed."""
+    client, nlp, vision = providers
+    calls = []
+
+    def counted(**kwargs):
+        calls.append(kwargs)
+        return dict(sample("assistance"), reply="reply #%d" % len(calls))
+
+    nlp.analyze_assistance = counted
+    form = {"language": "tr", "text": "Kayboldum"}
+    reviewed = client.post(API + "/assistance/analyze", data=form).json()["data"]
+    saved = client.post(API + "/reports", data=form)
+    assert saved.status_code == 201
+    assert len(calls) == 1
+    assert saved.json()["data"]["assistance"] == reviewed
+
+    # Different text is a different request: the engine runs again.
+    client.post(API + "/reports", data={"language": "tr", "text": "Kayboldum!"})
+    assert len(calls) == 2
+
+
+def test_analysis_cache_can_be_disabled_and_expires(providers, monkeypatch):
+    client, nlp, _ = providers
+    calls = []
+    nlp.analyze_assistance = lambda **kwargs: calls.append(1) or sample("assistance")
+    form = {"language": "ar", "text": "ضايع"}
+
+    monkeypatch.setenv("NIDAA_ANALYSIS_CACHE_SECONDS", "0")
+    client.post(API + "/assistance/analyze", data=form)
+    client.post(API + "/assistance/analyze", data=form)
+    assert len(calls) == 2
+
+    monkeypatch.setenv("NIDAA_ANALYSIS_CACHE_SECONDS", "60")
+    client.post(API + "/assistance/analyze", data=form)
+    clock = analysis.time.monotonic() + 61
+    monkeypatch.setattr(analysis.time, "monotonic", lambda: clock)
+    client.post(API + "/assistance/analyze", data=form)
+    assert len(calls) == 4
+
+
+def test_failed_analysis_is_never_cached(providers):
+    client, nlp, _ = providers
+    attempts = []
+
+    def flaky(**kwargs):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise RuntimeError("provider down")
+        return sample("assistance")
+
+    nlp.analyze_assistance = flaky
+    form = {"language": "en", "text": "I am lost"}
+    assert client.post(API + "/assistance/analyze", data=form).status_code == 503
+    assert client.post(API + "/assistance/analyze", data=form).status_code == 200
+    assert len(attempts) == 2
+
+
+@pytest.mark.parametrize("raw, expected", [("", 15), ("35", 35.0), ("2", 5.0), ("999", 60.0), ("abc", 15)])
+def test_analysis_timeout_setting(monkeypatch, raw, expected):
+    monkeypatch.setenv("NIDAA_ANALYSIS_TIMEOUT_SECONDS", raw)
+    assert analysis.timeout_seconds() == expected

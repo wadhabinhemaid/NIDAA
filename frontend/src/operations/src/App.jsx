@@ -209,8 +209,13 @@ function Dashboard({ api, token, pollMs, onAuthError, onLiveChange }) {
   const closeDrawer = useCallback(() => {
     const id = selectedId;
     setSelectedId(null);
-    // Return keyboard focus to the row that opened the drawer.
-    requestAnimationFrame(() => document.querySelector(`[data-report-id="${id}"]`)?.focus());
+    // Return keyboard focus to the row that opened the drawer, unless the user already moved focus
+    // elsewhere before this frame (e.g. Esc then "/" for search): never steal it back.
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active && active !== document.body && active.isConnected) return;
+      document.querySelector(`[data-report-id="${id}"]`)?.focus();
+    });
   }, [selectedId]);
 
   const counts = useMemo(() => (reports ? summarize(reports) : null), [reports]);
