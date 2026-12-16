@@ -4,6 +4,7 @@ import { isDemo } from './services/index.js';
 import SplashScreen from './screens/SplashScreen.jsx';
 import LanguageScreen from './screens/LanguageScreen.jsx';
 import HomeScreen from './screens/HomeScreen.jsx';
+import EntranceScreen from './screens/EntranceScreen.jsx';
 import GroupScreen from './screens/GroupScreen.jsx';
 import VoiceScreen from './screens/VoiceScreen.jsx';
 import TextScreen from './screens/TextScreen.jsx';
@@ -17,7 +18,7 @@ import EmergencyScreen from './screens/EmergencyScreen.jsx';
 import StatesScreen from './screens/StatesScreen.jsx';
 
 const SCREENS = {
-  group: GroupScreen,
+  group: GroupScreen, choose: EntranceScreen, business: GroupScreen,
   splash: SplashScreen, language: LanguageScreen, home: HomeScreen, voice: VoiceScreen, text: TextScreen,
   camera: CameraScreen, analysis: AnalysisScreen, location: LocationScreen, review: ReviewScreen,
   sent: SentScreen, track: TrackScreen, emergency: EmergencyScreen, states: StatesScreen,
@@ -31,7 +32,7 @@ function Router() {
   if (r === 'analysis' && !draft.image) r = 'camera';
   if (r === 'states' && !isDemo) r = 'home';
   const Screen = SCREENS[r] || HomeScreen;
-  return <Screen key={r} />;
+  return <Screen key={r} business={r === 'business'} />;
 }
 
 export default function VisitorApp() {

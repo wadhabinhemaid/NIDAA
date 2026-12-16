@@ -7,6 +7,24 @@ import { estimate } from '../components/SeasonQuote.jsx';
 vi.mock('../components/Shell.jsx',()=>({default:({children})=>children}));
 vi.mock('../state/VisitorContext.jsx',()=>({useVisitor:()=>({lang:'ar',t:k=>k})}));
 const el=document.createElement('div');
+it('keeps supervisor controls and package prices out of the visitor flow',async()=>{
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+  sessionStorage.setItem('nidaa.group.v1','leader:legacy');
+  const plans=[{limit:50,total:300,base:250,ar:'بداية'},{limit:150,total:720,base:600,ar:'نمو'}];
+  vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({regular:{ar:'تجربة',plans,percent:20}})})));
+  root=createRoot(el);
+  await act(async()=>root.render(<GroupScreen key="personal"/>));
+  expect(el.textContent).toContain(copy.ar.invite);
+  expect(el.textContent).not.toContain(copy.ar.leader);
+  expect(fetch).not.toHaveBeenCalled();
+  sessionStorage.setItem('nidaa.group.v1','resume:private');
+  await act(async()=>root.render(<GroupScreen key="business" business/>));
+  expect(el.textContent).toContain(copy.ar.leader);
+  expect(el.textContent).not.toContain(copy.ar.invite);
+  expect(el.querySelector('[data-best=true]').textContent).toContain('بداية');
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch.mock.calls[0][0]).toBe('/api/campaigns/plans');
+});
 let root;
 const group={company:'Test',group:'A',season:'Pilot',meeting:'Gate 2',hotel:'My hotel',stop:'Central stop',bus:'B7',
   notice:{kind:'bus',minutes:15}, sent:Date.UTC(2026,0,1,12)/1000};

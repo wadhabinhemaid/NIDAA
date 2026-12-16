@@ -6,9 +6,9 @@ import Plans from '../components/Plans.jsx';
 import { walkingUrl } from '../components/Directions.jsx';
 import { useVisitor } from '../state/VisitorContext.jsx';
 import copy from '../i18n/group.json';
+import { entrance } from '../i18n/entrance.js';
 import './group.css';
 
-const sessionKey = 'nidaa.group.v1';
 const statuses = ['together','returning','hotel','separated'];
 const targets = ['meeting','bus','hotel'];
 const storage = {
@@ -82,12 +82,16 @@ function Scanner({accept, fail}) {
   return <video style={{width:'100%',maxHeight:240}} ref={video} muted playsInline/>;
 }
 
-export default function GroupScreen() {
+export default function GroupScreen({business=false}) {
   const {lang,t}=useVisitor();
   const c=copy[lang];
   const tr=(ar,en)=>lang==='ar'?ar:en;
-  const [auth,setAuth]=useState(()=>storage.read(sessionKey));
-  const [role,setRole]=useState('invite');
+  const sessionKey=business?'nidaa.business.v1':'nidaa.group.v1';
+  const [auth,setAuth]=useState(()=>{
+    const saved=storage.read(sessionKey);
+    return saved.startsWith(business?'leader:':'resume:') ? saved : '';
+  });
+  const [role,setRole]=useState(business?'leader':'invite');
   const [code,setCode]=useState('');
   const [preview,setPreview]=useState(null);
   const [data,setData]=useState(null);
@@ -157,15 +161,17 @@ export default function GroupScreen() {
     const alias=e.currentTarget.elements.alias.value.trim();
     run(async()=>{const result=await api('join',code.trim(),{alias,consent:true});signIn('resume',result.member);});
   }
-  return <Shell showBack wide>
+  return <Shell showBack wide nav={!business}>
     <section className="ng-page">
-      <h1 id="nd-main-heading" tabIndex={-1} className="v-heading">{c.title}</h1>
+      <p className="v-eyebrow">{entrance[lang][business?4:1]}</p>
+      <h1 id="nd-main-heading" tabIndex={-1} className="v-heading">{business?entrance[lang][5]:c.title}</h1>
+      {business && !auth && <p>{entrance[lang][6]}</p>}
       <p className="nd-help">{c.pilot}</p>
       {error && <p role="alert">{error}</p>}
       {!auth && !preview && <form className="ng-panel" onSubmit={login}>
-        <select aria-label={c.title} value={role} onChange={e=>{setRole(e.target.value);setCode('');setError('');}}>
-          {['invite','resume','leader'].map(k=><option key={k} value={k}>{c[k]}</option>)}
-        </select>
+        {!business && <select aria-label={c.title} value={role} onChange={e=>{setRole(e.target.value);setCode('');setError('');}}>
+          {['invite','resume'].map(k=><option key={k} value={k}>{c[k]}</option>)}
+        </select>}
         <label>{c[role]}<input type="password" dir="ltr" autoComplete="off" required maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/></label>
         <button disabled={busy}>{t('next')}</button>
       </form>}
@@ -229,8 +235,8 @@ export default function GroupScreen() {
         </div>}
       </>}
       {auth && <button disabled={busy} className="ng-secondary" onClick={logout}>{c.logout}</button>}
-      {!group && <HotelCard c={c} t={t}/>}
-      {(!group || leader) && <>
+      {!business && !group && <HotelCard c={c} t={t}/>}
+      {business && <>
         <Plans key={group?.id || 'preview'} lang={lang} active={group} used={members.length}/>
         <SeasonQuote lang={lang} title={c.partners}/>
       </>}

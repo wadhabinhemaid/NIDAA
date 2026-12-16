@@ -499,3 +499,13 @@
 .v-directions option { background: white; color: #103d34; }
 .v-directions a { color: inherit; text-decoration: underline; }
 .v-directions a.v-directions__walk { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; border-radius: 14px; background: #086b59; color: white; font-weight: 700; text-decoration: none; }
+.v-entry { width:min(100%,880px); margin:auto; padding-block:clamp(20px,6vh,68px); text-align:center; }
+.v-entry-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr)); gap:18px; margin:28px 0; }
+.v-entry-card { display:grid; gap:8px; text-align:start; cursor:pointer; border:1px solid #8fc6b8; border-radius:26px; padding:clamp(20px,4vw,36px); color:#073f35; background:linear-gradient(130deg,#fff,#e1f6ef); font:inherit; box-shadow:var(--nd-shadow-1); }
+.v-entry-card:last-child { background:linear-gradient(135deg,#096454,#093731); color:white; border-color:#c5aa77; }
+.v-entry-card span { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.v-entry-card:last-child span { color:#fae1ae; }
+.v-entry-card strong { font-size:1.85rem; }
+.v-entry-card small { font-size:1rem; line-height:1.65; }
+.v-entry-card:hover { box-shadow:0 8px 24px #0c584629; }
+.v-entry-card:focus-visible { outline:3px solid #b28841; outline-offset:4px; }

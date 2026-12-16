@@ -60,7 +60,7 @@ export function Campaigns({ token }) {
         <strong>{tr('احفظ الرمزين قبل الإغلاق. سلّم كل رمز لصاحبه فقط.','Save both codes before closing. Deliver each separately.')}</strong>
         <p>{tr('رمز المعتمرين','Pilgrim invitation')} <code dir="ltr">{codes.invite}</code></p>
         <p>{tr('رمز المشرف الخاص','Private supervisor code')} <code dir="ltr">{codes.leader}</code></p>
-        <p>{tr('من صفحة نداء الرئيسية اختر «حملتي وفندقي» ثم أدخل الرمز المناسب.','Open My group & hotel from NIDAA home and use the appropriate code.')}</p>
+        <p>{tr('المعتمر يختار «شخصي» ثم «حملتي وفندقي». المشرف يختار «أعمال» ويدخل رمزه الخاص.','Pilgrims choose Personal, then My group & hotel. Supervisors choose Business and enter their private code.')}</p>
         <button onClick={() => setCodes(null)}>{tr('حفظت الرمزين','I saved both codes')}</button>
       </section> : <form onSubmit={create}>
         {fields.map(([name,label,max]) => <label key={name}>{label}

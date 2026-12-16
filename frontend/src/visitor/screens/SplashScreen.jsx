@@ -6,7 +6,7 @@ import { useVisitor } from '../state/VisitorContext.jsx';
 export default function SplashScreen() {
   const { go, hasChosenLang } = useVisitor();
   const [leaving, setLeaving] = useState(false);
-  const next = () => { if (leaving) return; setLeaving(true); setTimeout(() => go(hasChosenLang ? 'home' : 'language', { replace: true }), reducedMotion() ? 0 : 420); };
+  const next = () => { if (leaving) return; setLeaving(true); setTimeout(() => go(hasChosenLang ? 'choose' : 'language', { replace: true }), reducedMotion() ? 0 : 420); };
   useEffect(() => { const id = setTimeout(next, reducedMotion() ? 600 : 2200); return () => clearTimeout(id); }, []); // eslint-disable-line
   return (
     <button type="button" className="v-splash" data-leaving={leaving} onClick={next} aria-label="NIDAA — نداء">

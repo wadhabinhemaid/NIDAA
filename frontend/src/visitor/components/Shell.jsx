@@ -15,6 +15,8 @@ const JOURNEY = [
 
 export default function Shell({ children, showBack, wide, nav = true, flush = false }) {
   const { t, lang, setLang, route, go } = useVisitor();
+  const separate = route === 'choose' || route === 'business';
+  const start = separate || route === 'home' ? 'choose' : 'home';
   const [langOpen, setLangOpen] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -40,18 +42,18 @@ export default function Shell({ children, showBack, wide, nav = true, flush = fa
       <header className="v-header" data-scrolled={scrolled}>
         <div className="v-header__start">
           {showBack && (
-            <button type="button" className="v-iconbtn" onClick={() => go('home')} aria-label={t('back')}>
+            <button type="button" className="v-iconbtn" onClick={() => go(start)} aria-label={t('back')}>
               <ArrowLeft size={22} className="nd-flip-rtl" aria-hidden="true" />
             </button>
           )}
-          <button type="button" className="v-header__logo" onClick={() => go('home')} aria-label={t('navHome')}>
+          <button type="button" className="v-header__logo" onClick={() => go(start)} aria-label={t('navHome')}>
             <Logo size={30} showWord={!showBack} />
           </button>
-          <nav className="v-portal" aria-label="NIDAA">
+          {!separate && <nav className="v-portal" aria-label="NIDAA">
             {portal.map((p) => (
               <button key={p.id} type="button" className="v-portal__link" aria-current={navCurrent === p.id ? 'page' : undefined} onClick={() => go(p.r)}>{p.label}</button>
             ))}
-          </nav>
+          </nav>}
         </div>
         {isDemo && (
           <button type="button" className="v-demo-badge" onClick={() => setDemoOpen(true)} aria-haspopup="dialog" title={t('demoBadgeLong')}>
@@ -69,7 +71,7 @@ export default function Shell({ children, showBack, wide, nav = true, flush = fa
       </header>
 
       <div className="v-body">
-        <aside className="v-rail" aria-label={t('howTitle')}>
+        {!separate && <aside className="v-rail" aria-label={t('howTitle')}>
           <div className="v-rail__panel">
             <StarLattice className="v-rail__lattice" size={46} stroke="#A8E6D0" opacity={0.12} />
             <Logo size={40} />
@@ -90,7 +92,7 @@ export default function Shell({ children, showBack, wide, nav = true, flush = fa
             </button>
             <p className="v-rail__foot">{t('prototypeFooter')}</p>
           </div>
-        </aside>
+        </aside>}
         <main id="nd-main" className={['v-main', wide && 'v-main--wide', !nav && 'v-main--nonav', flush && 'v-main--flush'].filter(Boolean).join(' ')}>{children}</main>
       </div>
 
