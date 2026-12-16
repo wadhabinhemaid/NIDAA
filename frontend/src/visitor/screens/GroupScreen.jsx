@@ -3,6 +3,7 @@ import { Bus, Hotel, MapPin, Bell, Users } from 'lucide-react';
 import Shell from '../components/Shell.jsx';
 import SeasonQuote from '../components/SeasonQuote.jsx';
 import Plans from '../components/Plans.jsx';
+import TripPicker from '../components/TripPicker.jsx';
 import BusinessLogin from '../components/BusinessLogin.jsx';
 import { walkingUrl } from '../components/Directions.jsx';
 import { useVisitor } from '../state/VisitorContext.jsx';
@@ -169,6 +170,7 @@ export default function GroupScreen({business=false}) {
       <h1 id="nd-main-heading" tabIndex={-1} className="v-heading">{business?entrance[lang][5]:c.title}</h1>
       {business && !auth && <p>{entrance[lang][6]}</p>}
       <p className="nd-help">{c.pilot}</p>
+      {!business && !group && !preview && <TripPicker compact/>}
       {error && <p role="alert">{error}</p>}
       {business && !auth && <BusinessLogin lang={lang} signIn={signIn} supervisor={{title:c.leader,form:
         <form onSubmit={login}>
