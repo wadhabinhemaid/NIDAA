@@ -267,8 +267,11 @@ paths:
         in: path
         required: true
         schema:
-          type: string
-          format: uuid
+          anyOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: '^[0-9a-fA-F]{8}$'
           title: Id
       responses:
         '200':

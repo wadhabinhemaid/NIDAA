@@ -12,7 +12,7 @@ const POLL_MS = 20000;
 
 export default function TrackScreen() {
   const { t, lang, recent, setRecent } = useVisitor();
-  const [id, setId] = useState(recent?.id || '');
+  const [id, setId] = useState(recent?.id?.slice(0, 8) || '');
   const [token, setToken] = useState(recent?.token || '');
   const [report, setReport] = useState(null);
   const [checkedAt, setCheckedAt] = useState(null);
@@ -76,7 +76,7 @@ export default function TrackScreen() {
               <div className="v-row" style={{ justifyContent: 'space-between', marginBottom: 'var(--nd-s-5)' }}>
                 <div style={{ minWidth: 0 }}>
                   <p className="v-eyebrow">{t('reference')}</p>
-                  <p className="nd-ltr v-track__id">{report.id}</p>
+                  <p className="nd-ltr v-track__id">{report.id.slice(0, 8)}</p>
                 </div>
                 {cat && <span className="nd-pill"><CatIcon size={14} aria-hidden="true" />{CATEGORY_META[cat] ? t(`cat_${cat}`) : cat}</span>}
               </div>

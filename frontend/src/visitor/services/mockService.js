@@ -39,7 +39,7 @@ const unknown = (gps) => (gps
 const SKEY = 'nidaa.demo.reports';
 const store = new Map((() => { try { return JSON.parse(sessionStorage.getItem(SKEY) || '[]'); } catch { return []; } })());
 const persist = () => { try { sessionStorage.setItem(SKEY, JSON.stringify([...store])); } catch { /* ignore */ } };
-const token = () => { const b = crypto.getRandomValues(new Uint8Array(32)); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const token = () => { const b = crypto.getRandomValues(new Uint8Array(9)); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
 
 export const mockService = {
@@ -80,7 +80,9 @@ export const mockService = {
 
   async getReport({ id, token: tok, signal }) {
     await gate(800, signal);
-    const row = store.get(String(id).trim());
+    const ref = String(id).trim().toLowerCase();
+    const matches = [...store.keys()].filter(key => key.slice(0, 8) === ref);
+    const row = store.get(matches.length === 1 ? matches[0] : ref);
     if (!row) throw new ServiceError({ kind: 'not_found', status: 404, code: 'NOT_FOUND', message: 'Report not found' });
     if (row.token !== String(tok).trim()) throw new ServiceError({ kind: 'auth', status: 403, code: 'FORBIDDEN', message: 'Invalid tracking token' });
     return { ...row.report, history: row.history };

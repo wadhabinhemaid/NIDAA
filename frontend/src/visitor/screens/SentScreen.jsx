@@ -39,8 +39,8 @@ export default function SentScreen() {
           ) : <p className="v-banner v-banner--info"><Info size={18} aria-hidden="true" />{t('noTrackingCode')}</p>}
           <hr className="nd-divider" style={{ margin: 0 }} />
           <div className="v-stack" style={{ gap: 8 }}>
-            <div className="v-row" style={{ justifyContent: 'space-between' }}><span className="v-eyebrow">{t('reference')}</span><CopyBtn value={r.id} t={t} /></div>
-            <code className="v-code__ref nd-ltr">{r.id}</code>
+            <div className="v-row" style={{ justifyContent: 'space-between' }}><span className="v-eyebrow">{t('reference')}</span><CopyBtn value={r.id.slice(0, 8)} t={t} /></div>
+            <code className="v-code__ref nd-ltr">{r.id.slice(0, 8)}</code>
           </div>
         </GlassSurface>
         <div className="v-actions nd-rise" style={{ ...stagger(4), width: '100%' }}>

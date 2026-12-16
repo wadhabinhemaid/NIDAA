@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 from uuid import UUID, uuid4
+from typing import Annotated
+from pydantic import StringConstraints
 
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
@@ -153,8 +155,13 @@ async def analyze_location(inputs=Depends(position)):
 async def create(inputs=Depends(request_input), coords=Depends(position), db=Depends(database)):
     report = Report(id=uuid4(), status="new", created_at=datetime.now(timezone.utc),
                     assistance=await assistance(inputs), location=await location(coords))
-    key = secrets.token_urlsafe(32)
+    key = secrets.token_urlsafe(9)
     with db:
+        # Serialize prefix allocation across concurrent SQLite writers.
+        db.execute("BEGIN IMMEDIATE")
+        while db.execute("SELECT 1 FROM reports WHERE id GLOB ? LIMIT 1",
+                         (report.id.hex[:8] + "-*",)).fetchone():
+            report.id = uuid4()
         db.execute("INSERT INTO reports VALUES (?, ?, ?)",
                    (str(report.id), report.model_dump_json(), sha256(key.encode()).digest()))
     return Success(data=Created(**report.model_dump(), tracking_token=key))
@@ -167,8 +174,14 @@ def reports(db=Depends(database)):
 
 
 @api.get("/reports/{id}", response_model=Success[Report])
-def read(id: UUID, value=Depends(token), db=Depends(database)):
-    row = db.execute("SELECT body, digest FROM reports WHERE id=?", (str(id),)).fetchone()
+def read(id: UUID | Annotated[str, StringConstraints(pattern="^[0-9a-fA-F]{8}$")],
+         value=Depends(token), db=Depends(database)):
+    if isinstance(id, str):
+        rows = db.execute("SELECT body, digest FROM reports WHERE id GLOB ? LIMIT 2",
+                          (id.lower() + "-*",)).fetchall()
+        row = rows[0] if len(rows) == 1 else None
+    else:
+        row = db.execute("SELECT body, digest FROM reports WHERE id=?", (str(id),)).fetchone()
     if not row:
         raise HTTPException(404, "Report not found")
     if not is_staff(value) and not secrets.compare_digest(row[1], sha256(value).digest()):

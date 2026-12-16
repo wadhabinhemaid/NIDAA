@@ -34,6 +34,11 @@ def test_flow(client):
     url = "reports/" + report["id"]
     key = report.pop("tracking_token")
     visitor = {"Authorization": "Bearer " + key}
+    assert len(key) == 12
+    short = "reports/" + report["id"][:8].upper()
+    assert client.get(short, headers=visitor).json()["data"] == report
+    assert client.get(short, headers=staff).status_code == 200
+    assert client.get(short, headers={"Authorization": "Bearer wrong"}).status_code == 403
     assert client.get(url).status_code == 401
     assert client.get("reports", headers=visitor).status_code == 403
     assert client.get("reports", headers=staff).json()["data"] == [report]
