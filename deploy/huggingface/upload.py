@@ -51,8 +51,9 @@ def main():
         for rel in files:
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / rel, root / rel)
-        shutil.copy2(HERE / "Dockerfile", root / "Dockerfile")
-        shutil.copy2(HERE / "README.md", root / "README.md")
+        # Linux line endings: a CRLF Dockerfile breaks "\" line continuations (Windows checkouts use CRLF).
+        for name in ("Dockerfile", "README.md"):
+            (root / name).write_bytes((HERE / name).read_bytes().replace(b"\r\n", b"\n"))
         leaked = [p for p in root.rglob("*") if p.name.startswith(".env") or p.suffix == ".db"]
         if leaked:
             raise SystemExit(f"refusing to upload: {leaked}")
