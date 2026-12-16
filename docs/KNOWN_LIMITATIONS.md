@@ -21,6 +21,8 @@
   threshold tuned on the test set; only 10 landmarks; 2–3 test photos each. Similarity is not a probability.
 - CLIP on CPU: ~3.6 s per photo, 1–3 minutes to load at startup, ~1.7 GB weights.
 - Each request depends on OpenAI availability; a transient error gives a 503 and the visitor retries.
+  Speech-to-text latency is uneven (5.5–29 s for one 5 s clip on 2026-12-16): with the default 15 s limit
+  voice requests can fail at busy times; `NIDAA_ANALYSIS_TIMEOUT_SECONDS` (up to 60) trades waiting for success.
 
 ## Product / operations
 - No rate limiting, no spending cap in the app.

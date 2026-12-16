@@ -58,6 +58,8 @@ $env:NIDAA_MODE = "local"
 $env:DB_PATH = Join-Path $home_ "nidaa.db"
 $env:PORT = "$Port"
 $env:HF_HUB_DISABLE_XET = "1"
+# OpenAI speech-to-text latency varies (5-29 s measured for one 5 s clip); give voice requests room.
+if (-not $env:NIDAA_ANALYSIS_TIMEOUT_SECONDS) { $env:NIDAA_ANALYSIS_TIMEOUT_SECONDS = "35" }
 if ($NoVision) { $env:NIDAA_VISION_PRELOAD = "false" }
 
 Write-Host "[4/4] NIDAA on http://127.0.0.1:$Port"

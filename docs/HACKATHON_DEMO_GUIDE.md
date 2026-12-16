@@ -29,5 +29,9 @@ Use synthetic data only. Say clearly: "This is a simulation; no report goes to a
 
 ## If something fails
 - 503 "service temporarily unavailable": OpenAI slow/unreachable → press Try again; nothing is invented.
+  The server log says which (`NIDAA assistance: timed out after N s` or the error type). OpenAI speech-to-text
+  latency varied from 5.5 s to 29 s for the same clip on 2026-12-16; the start script therefore sets
+  `NIDAA_ANALYSIS_TIMEOUT_SECONDS=35` (code default 15).
+- Voice/camera do nothing inside an embedded preview pane: use Chrome or Edge on the laptop and press Allow.
 - Vision `not_ready`: CLIP still loading → continue without photo or use GPS.
 - Never claim a real ambulance, police or government body received the report.
