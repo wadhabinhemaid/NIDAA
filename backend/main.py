@@ -56,7 +56,12 @@ bearer = HTTPBearer(auto_error=False)
 async def response_headers(request: Request, call_next):
     hosted = os.getenv("NIDAA_MODE") in {"demo", "production"}
     path = request.url.path
-    if hosted and path.split("/")[1] in {"docs", "redoc", "openapi.json"}:
+    if os.getenv("NIDAA_OWNER_ONLY") == "true" and (
+        path.rstrip("/") in {"/api/campaigns/"+p for p in ("join","preview","check","me","leave")}
+        or (request.method=="POST" and path.startswith("/api/v1/"))
+    ):
+        response = await failure(request, HTTPException(404,"Not found"))
+    elif hosted and path.split("/")[1] in {"docs", "redoc", "openapi.json"}:
         response = await failure(request, HTTPException(404, "Not found"))
     elif hosted and request.method in {"POST", "PATCH"} and path.startswith("/api/"):
         # The two uploads may each be 5 MiB. Reserve 1 MiB for multipart overhead.
@@ -176,6 +181,8 @@ def reports(db=Depends(database)):
 @api.get("/reports/{id}", response_model=Success[Report])
 def read(id: UUID | Annotated[str, StringConstraints(pattern="^[0-9a-fA-F]{8}$")],
          value=Depends(token), db=Depends(database)):
+    if os.getenv("NIDAA_OWNER_ONLY") == "true":
+        staff(value)
     if isinstance(id, str):
         rows = db.execute("SELECT body, digest FROM reports WHERE id GLOB ? LIMIT 2",
                           (id.lower() + "-*",)).fetchall()

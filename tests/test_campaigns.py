@@ -35,7 +35,9 @@ def exercise(c, staff):
             assert c.post("attend", headers=who, json=scan).status_code == code
         assert c.post("check", headers=m, json=dict(status="hotel")).json()["present"]
         roster = c.get("roster", headers=leader).json()["members"]
-        assert len(roster)==1 and roster[0]["status"]=="hotel" and "card" not in roster[0]
+        assert len(roster)==1 and roster[0]["status"]=="hotel" and roster[0]["card"]==card["card"]
+        assert c.post("card",headers=other,json=scan).status_code==404
+        assert c.post("card",headers=leader,json=scan).json()["qr"]==card["qr"]
         notice = dict(kind="bus", minutes=15)
         assert c.post("announce", headers=m,json=notice).status_code == 403
         assert c.post("announce", headers=leader,json=notice).status_code == 200
@@ -45,6 +47,8 @@ def exercise(c, staff):
         assert c.delete("leave", headers=m).status_code == 200
         assert c.get("me", headers=m).status_code == 403
         assert not c.get("roster", headers=leader).json()["members"]
+        assert c.post("enroll",headers=invite,json=body).status_code==403
+        assert c.post("enroll",headers=leader,json=body).json()["members"][0]["alias"]=="PilotA"
     finally:
         for number in ids:
             assert c.delete("close/"+str(number), headers=auth(staff)).status_code == 200

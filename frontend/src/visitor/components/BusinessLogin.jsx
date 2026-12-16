@@ -12,7 +12,7 @@ const labels = {
   'pa-Arab-PK':['لاگ اِن','اکاؤنٹ بناؤ','ورتن والے دا ناں','پاس ورڈ','پاس ورڈ پکا کرو'],
 };
 
-export default function BusinessLogin({lang, signIn, supervisor}) {
+export default function BusinessLogin({lang, signIn, member}) {
   const [register,setRegister]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -30,14 +30,14 @@ export default function BusinessLogin({lang, signIn, supervisor}) {
     }
     setBusy(true);setError('');
     try{
-      const r=await fetch('/api/campaigns/account/'+(register?'register':'login'),{
+      const r=await fetch('/api/campaigns/'+(member?'participant/':'account/')+(register?'register':'login'),{
         method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username,password})
+        body:JSON.stringify({username,password,...(member && register?{invitation:input.get('invitation').trim()}:{})})
       });
-      if(r.ok){signIn('leader',(await r.json()).session);return;}
+      if(r.ok){signIn(member?'member':'leader',(await r.json()).session);return;}
       setError(r.status===429?tr('محاولات كثيرة. حاول بعد دقيقة.','Try again in a minute.'):
         r.status===409?tr('الاسم مستخدم. اختر اسمًا آخر.','Choose another username.'):
-        r.status===422?rules:tr('تحقق من اسم المستخدم وكلمة المرور.','Check username and password.'));
+        r.status===422?rules:member&&register?tr('تحقق من رمز التفعيل وصلاحيته.','Check the activation code.'):tr('تحقق من اسم المستخدم وكلمة المرور.','Check username and password.'));
     }catch{setError(tr('تعذر الاتصال. حاول مرة أخرى.','Connection failed. Try again.'));}
     finally{setBusy(false);}
   }
@@ -48,6 +48,7 @@ export default function BusinessLogin({lang, signIn, supervisor}) {
           onClick={()=>{setRegister(!!i);setError('');}}>{name}</button>)}
       </div>
       <form key={String(register)} onSubmit={submit}>
+        {member && register && <label>{tr('رمز التفعيل من صاحب الحملة','Activation code from your organizer')}<input name="invitation" dir="ltr" required autoComplete="off" maxLength={64}/></label>}
         <label>{user}<input name="username" dir="auto" required autoComplete="username" autoCapitalize="none" minLength={3} maxLength={48}/></label>
         {register && <small>{rules}</small>}
         <label>{pass}<input name="password" type="password" required minLength={12} maxLength={128} autoComplete={register?'new-password':'current-password'}/></label>
@@ -57,6 +58,5 @@ export default function BusinessLogin({lang, signIn, supervisor}) {
         <button disabled={busy}>{busy?'…':register?create:login}</button>
       </form>
     </div>
-    <details className="ng-panel"><summary>{supervisor.title}</summary>{supervisor.form}</details>
   </>;
 }

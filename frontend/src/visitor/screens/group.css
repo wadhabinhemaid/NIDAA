@@ -24,3 +24,7 @@
 .ng-page [role=alert] { background:#ffe4e4;color:#8c1521;padding:12px;border-radius:12px; }
 .ng-plan { display:grid; gap:5px; padding:14px; border-radius:16px; border:1px solid #76a69c; align-content:start; }
 .ng-plan[data-best=true] { background:#075648; color:white; border-color:#deb87a; }
+.ng-trip,.ng-row {display:grid;gap:12px;min-width:0}
+.ng-page textarea {width:100%;margin-top:6px;border:1px solid #76a69c;border-radius:14px;padding:12px;font:inherit;resize:vertical;background:white;color:#103d34}
+.ng-page details button + button {margin-top:8px}
+.ng-page .ng-identity img {max-width:50%;height:auto}

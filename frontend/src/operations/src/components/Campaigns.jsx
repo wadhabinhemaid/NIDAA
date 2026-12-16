@@ -57,11 +57,10 @@ export function Campaigns({ token }) {
       <p>{tr('تجربة بلا تحصيل مالي. استخدم بيانات وهمية فقط. تُحذف عند إعادة النشر.','Pilot only. No charges. Use fictitious data. Redeployment clears data.')}</p>
       {error && <p role="alert">{tr('تعذر إتمام العملية. تحقق من البيانات والاتصال.','Check your details and connection.')}</p>}
       {codes ? <section>
-        <strong>{tr('احفظ الرمزين قبل الإغلاق. سلّم كل رمز لصاحبه فقط.','Save both codes before closing. Deliver each separately.')}</strong>
-        <p>{tr('رمز المعتمرين','Pilgrim invitation')} <code dir="ltr">{codes.invite}</code></p>
+        <strong>{tr('احفظ رمز المشرف قبل الإغلاق وسلّمه لصاحب الحملة فقط.','Save the supervisor code for the owner before closing.')}</strong>
         <p>{tr('رمز المشرف الخاص','Private supervisor code')} <code dir="ltr">{codes.leader}</code></p>
-        <p>{tr('المعتمر يختار «شخصي» ثم «حملتي وفندقي». المشرف يختار «أعمال» ويدخل رمزه الخاص.','Pilgrims choose Personal, then My group & hotel. Supervisors choose Business and enter their private code.')}</p>
-        <button onClick={() => setCodes(null)}>{tr('حفظت الرمزين','I saved both codes')}</button>
+        <p>{tr('اربط الحملة بحساب صاحبها في نداء أعمال باستخدام رمز المشرف.','Use the supervisor code to link this group to its owner in NIDAA Business.')}</p>
+        <button onClick={() => setCodes(null)}>{tr('حفظت الرمز','I saved the code')}</button>
       </section> : <form onSubmit={create}>
         {fields.map(([name,label,max]) => <label key={name}>{label}
           <input required name={name} {...(name==='days' ? {type:'number',min:1,max,defaultValue:30} : {maxLength:max,minLength:name==='group'||name==='season'?1:name==='company'?2:3})}/>

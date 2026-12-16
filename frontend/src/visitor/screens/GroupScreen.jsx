@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bus, Hotel, MapPin, Bell, Users } from 'lucide-react';
-import Shell from '../components/Shell.jsx';
+import {Portfolio,MemberEditor,TripCard} from './TripPanels.jsx';
+import Shell from '../components/OwnerShell.jsx';
 import SeasonQuote from '../components/SeasonQuote.jsx';
 import Plans from '../components/Plans.jsx';
-import TripPicker from '../components/TripPicker.jsx';
 import BusinessLogin from '../components/BusinessLogin.jsx';
 import { walkingUrl } from '../components/Directions.jsx';
 import { useVisitor } from '../state/VisitorContext.jsx';
@@ -11,7 +11,6 @@ import copy from '../i18n/group.json';
 import { entrance } from '../i18n/entrance.js';
 import './group.css';
 
-const statuses = ['together','returning','hotel','separated'];
 const targets = ['meeting','bus','hotel'];
 const storage = {
   read(key) { try { return sessionStorage.getItem(key) || ''; } catch { return ''; } },
@@ -38,19 +37,6 @@ function Route({title, address, icon:Icon}) {
   return <a className="ng-route" href={walkingUrl(address)} target="_blank" rel="noopener noreferrer">
     <Icon size={22}/><span>{title}<small dir="auto">{address}</small></span><span>↗</span>
   </a>;
-}
-
-function HotelCard({c,t}) {
-  const key = 'nidaa.personalHotel';
-  const [hotel,setHotel] = useState(() => storage.read(key));
-  return <details className="ng-panel"><summary>{c.hotel}</summary>
-    {hotel ? <><Route title={c.hotel} address={hotel} icon={Hotel}/>
-      <button onClick={() => {storage.write(key,'');setHotel('');}}>{t('forget')}</button></>
-      : <form onSubmit={e => {e.preventDefault(); const v=e.currentTarget.elements.address.value.trim();
-        if(v){setHotel(v);storage.write(key,v);}}}>
-        <label>{c.address}<input name="address" required maxLength={180}/></label>
-        <button>{c.save}</button></form>}
-  </details>;
 }
 
 function Scanner({accept, fail}) {
@@ -84,18 +70,20 @@ function Scanner({accept, fail}) {
   return <video style={{width:'100%',maxHeight:240}} ref={video} muted playsInline/>;
 }
 
-export default function GroupScreen({business=false}) {
+export default function GroupScreen() {
   const {lang,t}=useVisitor();
   const c=copy[lang];
   const tr=(ar,en)=>lang==='ar'?ar:en;
-  const sessionKey=business?'nidaa.business.v1':'nidaa.group.v1';
+  const sessionKey='nidaa.trip.v2';
+  const [memberMode,setMemberMode]=useState(false);
+  const [selected,setSelected]=useState(null);
+  const [invitation,setInvitation]=useState(null);
   const [auth,setAuth]=useState(()=>{
     const saved=storage.read(sessionKey);
-    return saved.startsWith(business?'leader:':'resume:') ? saved : '';
+    return /^(leader|member):/.test(saved) ? saved : '';
   });
-  const [role,setRole]=useState(business?'leader':'invite');
+  const [badge,setBadge]=useState(null);
   const [code,setCode]=useState('');
-  const [preview,setPreview]=useState(null);
   const [data,setData]=useState(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -108,15 +96,17 @@ export default function GroupScreen({business=false}) {
   const [type,key]=auth.split(':');
   const leader=type==='leader';
   const group=data?.group;
+  const member=type==='member';
+  const scoped=path=>path+(leader && group?.id?'?campaign='+group.id:'');
   const label=s=>s==='hotel'?c.atHotel:c[s];
   const fmt=s=>new Date(s*1000).toLocaleString(lang,{dateStyle:'short',timeStyle:'short'});
   const members=data?.members||[];
   const present=members.filter(m=>m.present).length;
   const destination=k=>k==='bus'?group.stop:group[k];
-  const signIn=(mode,value)=>{const a=mode+':'+value;storage.write(sessionKey,a);setAuth(a);setCode('');setPreview(null);};
+  const signIn=(mode,value)=>{const a=mode+':'+value;storage.write(sessionKey,a);setAuth(a);setCode('');setBadge(null);};
   function logout(){
-    if(leader && key) api('account/logout',key,{}).catch(()=>{});
-    sequence.current++;setScan(false);setData(null);setPreview(null);setAuth('');setCode('');
+    if(key) api('account/logout',key,{}).catch(()=>{});
+    sequence.current++;setSelected(null);setInvitation(null);setScan(false);setData(null);setBadge(null);setAuth('');setCode('');
     storage.write(sessionKey,'');setError('');setAck('');setCard('');setBusy(false);
   }
   useEffect(()=>{
@@ -125,11 +115,11 @@ export default function GroupScreen({business=false}) {
     async function poll(){
       const id=sequence.current;
       try {
-        const result=await api(leader?'roster':'me',key);
+        const result=await api(member?'participant/trip':'roster'+(selected?'?campaign='+selected:''),key);
         if(active && id===sequence.current){setData(result);setError(old=>old===t('netMsg')?'':old);}
       }catch(e){
         if(active && id===sequence.current){
-          if(e.message==='403'){logout();setError(c.error);return;}
+          if(e.message==='403'){if(selected){setSelected(null);setData(null);return;}logout();setError(c.error);return;}
           setError(t('netMsg'));
         }
       }
@@ -137,7 +127,7 @@ export default function GroupScreen({business=false}) {
     }
     poll();
     return ()=>{active=false;clearTimeout(timer);};
-  },[auth,lang]);
+  },[auth,lang,selected]);
   async function run(fn){
     const id=++sequence.current;
     setBusy(true);setError('');setAck('');
@@ -146,88 +136,100 @@ export default function GroupScreen({business=false}) {
     finally{if(id===sequence.current){sequence.current++;setBusy(false);}}
   }
   function update(path,body,message){
-    run(async()=>{const result=await api(path,key,body);setData(result);setAck(message);setCard('');});
+    run(async()=>{const result=await api(member?path:scoped(path),key,body);setData(result);setAck(message);setCard('');});
   }
   function attend(value){setScan(false);update('attend',{card:value.trim().toUpperCase()},c.present);}
-  function login(e){
-    e.preventDefault();
+  function select(id){
+    setBusy(false);sequence.current++;setScan(false);setInvitation(null);setCard('');setBadge(null);setAck('');setError('');
+    if(id!==selected){setSelected(id);setData(null);}
+  }
+  function locate(){
+    if(!window.confirm(tr('إرسال موقعك الحالي لصاحب الحملة لمدة ساعة؟','Share this location with your organizer for one hour?')))return;
     run(async()=>{
-      if(role==='invite')setPreview(await api('preview',code.trim()));
-      else {
-        const result=await api(role==='leader'?'roster':'me',code.trim());
-        setData(result);signIn(role,code.trim());
-      }
+      try{
+        const {coords}=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{timeout:12000}));
+        setData(await api('participant/position',key,{lat:coords.latitude,lng:coords.longitude,consent:true}));
+        setAck(tr('تمت مشاركة الموقع','Location shared'));
+      }catch{setError(tr('تعذرت المشاركة. تحقق من إذن الموقع والاتصال.','Check location permission and connection.'));}
     });
   }
-  function join(e){
-    e.preventDefault();
-    const alias=e.currentTarget.elements.alias.value.trim();
-    run(async()=>{const result=await api('join',code.trim(),{alias,consent:true});signIn('resume',result.member);});
+  function activate(card){
+    run(async()=>{const result=await api(scoped('activation'),key,{card});setInvitation({card,code:result.code});});
   }
-  return <Shell showBack wide nav={!business}>
+  function enroll(e) {
+    e.preventDefault();
+    const form=e.currentTarget;
+    run(async()=>{
+      setData(await api(scoped('enroll'),key,{alias:form.elements.alias.value.trim(),consent:form.elements.consent.checked}));
+      form.reset();setAck(t('done'));
+    });
+  }
+  function shareNotice() {
+    const text=group.company+' · '+group.group+'\n'+c.where+' '+destination(group.notice.kind)+'\n'+c.time+' '+noticeTime(group,lang);
+    if(navigator.share)navigator.share({text}).catch(()=>{});
+    else navigator.clipboard.writeText(text).then(()=>setAck(t('copied'))).catch(()=>setError(t('serverMsg')));
+  }
+  return <Shell>
     <section className="ng-page">
-      <p className="v-eyebrow">{entrance[lang][business?4:1]}</p>
-      <h1 id="nd-main-heading" tabIndex={-1} className="v-heading">{business?entrance[lang][5]:c.title}</h1>
-      {business && !auth && <p>{entrance[lang][6]}</p>}
-      <p className="nd-help">{c.pilot}</p>
-      {!business && !group && !preview && <TripPicker compact/>}
+      <h1 id="nd-main-heading" tabIndex={-1} className="v-heading">{(auth?member:memberMode)?c.title:tr('بوابة صاحب الحملة',entrance[lang][5])}</h1>
+      {!auth && <div className="ng-grid">
+        <button aria-pressed={!memberMode} onClick={()=>setMemberMode(false)}>{tr('صاحب الحملة','Organizer')}</button>
+        <button aria-pressed={memberMode} onClick={()=>setMemberMode(true)}>{tr('عضو الحملة','Pilgrim')}</button>
+      </div>}
+      {!auth && memberMode && <p>{tr('أول مرة؟ اختر إنشاء حساب وأدخل رمز التفعيل من صاحب حملتك.','First visit? Create an account with your activation code.')}</p>}
+      {!auth && !memberMode && <p>{tr('أدر أعضاء حملتك وحضورهم وتنبيهاتهم من مكان واحد.',entrance[lang][6])}</p>}
+      <p className="nd-help">{tr('نسخة تجريبية ببيانات مؤقتة. استخدم ألقابًا وهمية فقط.','Pilot with temporary data. Use fictional nicknames only.')}</p>
       {error && <p role="alert">{error}</p>}
-      {business && !auth && <BusinessLogin lang={lang} signIn={signIn} supervisor={{title:c.leader,form:
-        <form onSubmit={login}>
-          <label>{c.leader}<input type="password" dir="ltr" autoComplete="off" required maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/></label>
-          <button disabled={busy}>{t('next')}</button>
-        </form>}}/>}
-      {business && data?.username && <div className="ng-panel">
+      {!auth && <BusinessLogin key={String(memberMode)} lang={lang} member={memberMode} signIn={signIn}/>}
+      {data?.username && <div className="ng-panel">
         <strong>{tr('مرحبًا','Welcome')} · <bdi>{data.username}</bdi></strong>
-        {!group && <details><summary>{tr('ربط حملة برمز المشرف','Link a group with a supervisor code')}</summary>
+        <Portfolio {...{data,tr,fmt,busy,select,update,lang}}/>
+        <details><summary>{tr('ربط حملة برمز المشرف','Link a group with a supervisor code')}</summary>
           <form onSubmit={e=>{e.preventDefault();run(async()=>{
-            await api('account/link',key,{code:code.trim()});setCode('');setData(await api('roster',key));
+            await api('account/link',key,{code:code.trim()});setCode('');const result=await api('roster',key);select(result.group.id);setData(result);
           });}}>
             <label>{c.leader}<input type="password" required autoComplete="off" maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/></label>
             <button disabled={busy}>{t('next')}</button>
-          </form></details>}
+          </form></details>
       </div>}
-      {!business && !auth && !preview && <form className="ng-panel" onSubmit={login}>
-        <select aria-label={c.title} value={role} onChange={e=>{setRole(e.target.value);setCode('');setError('');}}>
-          {['invite','resume'].map(k=><option key={k} value={k}>{c[k]}</option>)}
-        </select>
-        <label>{c[role]}<input type="password" dir="ltr" autoComplete="off" required maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/></label>
-        <button disabled={busy}>{t('next')}</button>
-      </form>}
-      {preview && <form className="ng-panel" onSubmit={join}>
-        <h2>{preview.company} · {preview.group}</h2><p>{preview.season} · {preview.hotel}</p>
-        <label>{c.alias}<input name="alias" required maxLength={40}/></label>
-        <label><input type="checkbox" required/> {c.consent}</label>
-        <button disabled={busy}>{c.join}</button><button type="button" disabled={busy} onClick={()=>setPreview(null)}>{t('cancel')}</button>
-      </form>}
       {auth && !data && <p>{t('loading')}</p>}
-      {group && <>
+      {group && <div className="ng-trip" key={group.id}>
         <div className="ng-pass">
-          <small>{leader?c.leader:c.card} · {group.season}</small>
+          <small>{member?data.alias:tr('إدارة الحملة','Manage group')} · {group.season}</small>
           <h2 dir="auto">{group.company} · {group.group}</h2>
-          {!leader && <div className="ng-identity"><div>
-            <strong dir="auto">{data.alias}</strong><br/><code dir="ltr">{data.card}</code>
-            <p>{data.present?c.present:c.pending}</p>
-          </div><img width="124" height="124" alt="QR" src={'data:image/png;base64,'+data.qr}/></div>}
           <p>{c.bus} · {group.bus}</p>
         </div>
-        {!leader && <details className="ng-panel"><summary>{c.resume}</summary><p>{c.keep}</p><code dir="ltr">{key}</code></details>}
         {group.notice && <div className="ng-panel ng-alert" role="status">
           <strong><Bell size={17}/> {c.notice}</strong>
           <p>{c.where} · {c[group.notice.kind]} — {destination(group.notice.kind)}</p>
           <p>{c.time} · {noticeTime(group,lang)}</p>
+          {leader && <button onClick={shareNotice}>{navigator.share?tr('مشاركة التنبيه','Share alert'):t('copy')}</button>}
         </div>}
         <div className="ng-panel">
-          <Route icon={Hotel} address={group.hotel} title={c.hotel}/>
+          <Route icon={Hotel} address={data.profile?.hotel||group.hotel} title={c.hotel}/>
           <Route icon={Bus} address={group.stop} title={c.bus+' '+group.bus}/>
           <Route icon={MapPin} address={group.meeting} title={c.meeting}/>
           <small>{t('startWalk')}</small>
         </div>
         {ack && <p role="status">✓ {ack}</p>}
-        {leader ? <>
+        {member?<TripCard {...{data,c,tr,fmt,busy,update,locate,label}}/>:<>
+          <form className="ng-panel" onSubmit={e=>{e.preventDefault();update('agenda',{text:e.currentTarget.elements.agenda.value},t('done'));}}>
+            <h2>{tr('أجندة الرحلة','Trip agenda')}</h2>
+            <label>{tr('البرنامج بتوقيت السعودية، كل موعد في سطر','One event per line, Saudi time')}
+              <textarea key={data.agenda} name="agenda" rows={4} maxLength={3000} defaultValue={data.agenda} placeholder={tr('الأحد ٨ صباحًا · التجمع أمام الفندق','Sunday 08:00 · Meet at hotel')}/>
+            </label>
+            <button disabled={busy}>{tr('نشر للأعضاء','Publish to members')}</button>
+          </form>
           <div className="ng-panel">
             <h2><Users size={20}/> {c.present} · {present}/{members.length}</h2>
             <p>{c.pending} · {members.length-present}　{c.separated} · {members.filter(m=>m.status==='separated').length}</p>
+            <details><summary>{tr('إضافة معتمر','Add pilgrim')}</summary>
+              <form onSubmit={enroll}>
+                <label>{c.alias}<input name="alias" required maxLength={40}/></label>
+                <label><input type="checkbox" name="consent" required/> {tr('حصلت على موافقة العضو على تسجيل لقبه وحضوره.','I have consent to record the nickname and attendance.')}</label>
+                <button disabled={busy}>{tr('إضافة','Add')}</button>
+              </form>
+            </details>
             <form onSubmit={e=>{e.preventDefault();attend(card);}}>
               <label>{c.card}<input dir="ltr" required pattern="[A-Fa-f0-9]{10}" maxLength={10} placeholder="A01234BC56" value={card} onChange={e=>setCard(e.target.value)}/></label>
               <button disabled={busy || scan}>{tr('تسجيل الحضور','Check in card')}</button>
@@ -236,26 +238,27 @@ export default function GroupScreen({business=false}) {
             {scan && <Scanner accept={attend} fail={()=>{setScan(false);setError(t('camDeniedTitle'));}}/>}
             {members.map(m=><div className="ng-row" key={m.alias}>
               <strong dir="auto">{m.alias}</strong> · {label(m.status)} · {m.present?'✓ '+c.present:c.pending}
-              <small>{fmt(m.updated)}</small></div>)}
+              <small>{fmt(m.present || m.updated)}</small>
+              <button className="ng-secondary" disabled={busy} onClick={()=>badge?.card===m.card ? setBadge(null) : run(async()=>{
+                const image=await api(scoped('card'),key,{card:m.card});setBadge({card:m.card,qr:image.qr});
+              })}>{c.card} · QR</button>
+              <MemberEditor {...{m,tr,fmt,update,busy,activate,invitation,attend}}/>
+              {badge?.card===m.card && <div className="ng-identity"><code dir="ltr">{m.card}</code>
+                <img width="150" height="150" alt="QR" src={'data:image/png;base64,'+badge.qr}/></div>}</div>)}
             <button className="ng-secondary" disabled={busy} onClick={()=>{if(window.confirm(tr('بدء جولة جديدة ومسح الحضور والتنبيه السابق؟','Reset attendance and alert for a new round?')))update('round',{},t('done'));}}>{tr('بدء جولة تحضير جديدة','New attendance round')}</button>
           </div>
-          <form className="ng-panel" onSubmit={e=>{e.preventDefault();update('announce',{kind,minutes:Number(minutes)},t('sentTitle'));}}>
+          <form className="ng-panel" onSubmit={e=>{e.preventDefault();update('announce',{kind,minutes:Number(minutes)},t('done'));}}>
             <h2>{c.notice}</h2>
             <select value={kind} aria-label={c.where} onChange={e=>setKind(e.target.value)}>{targets.map(k=><option key={k} value={k}>{c[k]}</option>)}</select>
             <label>{tr('التجمع بعد كم دقيقة؟','Meet in how many minutes?')}<input type="number" required min="0" max="180" value={minutes} onChange={e=>setMinutes(e.target.value)}/></label>
-            <small>{tr('يظهر آخر تنبيه داخل صفحة الحملة المفتوحة بلغة كل عضو.','The latest alert appears in each member’s language on the open group page.')}</small>
-            <button disabled={busy}>{t('confirmSubmit')}</button>
+            <small>{tr('يظهر التنبيه في حسابات الأعضاء ويمكن مشاركته خارجيًا.','Visible to members in the app. You can also share it elsewhere.')}</small>
+            <button disabled={busy}>{tr('نشر التنبيه للأعضاء','Publish alert')}</button>
           </form>
-        </> : <div className="ng-panel">
-          <h2>{c.switch}</h2>
-          <p>{label(data.status)} · {fmt(data.updated)}</p>
-          <div className="ng-grid">{statuses.map(s=><button key={s} aria-pressed={data.status===s} disabled={busy} onClick={()=>update('check',{status:s},label(s))}>{label(s)}</button>)}</div>
-          <button disabled={busy} className="ng-secondary" onClick={()=>{if(window.confirm(c.confirm))run(async()=>{await api('leave',key,null,'DELETE');logout();});}}>{c.leave}</button>
-        </div>}
-      </>}
+          <button disabled={busy} className="ng-secondary" onClick={()=>{if(confirm(tr('إنهاء الحملة وحذف حسابات أعضائها وتفاصيلهم نهائيًا مع حفظ ملخص الحضور؟','End trip and permanently remove members, keeping only a summary?')))run(async()=>{const result=await api(scoped('finish'),key,{});setSelected(null);setData(result);setInvitation(null);setBadge(null);setScan(false);setCard('');});}}>{tr('إنهاء الحملة وأرشفتها','End and archive')}</button>
+        </>}
+      </div>}
       {auth && <button disabled={busy} className="ng-secondary" onClick={logout}>{c.logout}</button>}
-      {!business && !group && <HotelCard c={c} t={t}/>}
-      {business && leader && data && <>
+      {leader && data && <>
         <Plans key={group?.id || 'preview'} credential={key} lang={lang} active={group} used={members.length}/>
         <SeasonQuote lang={lang} title={c.partners}/>
       </>}
