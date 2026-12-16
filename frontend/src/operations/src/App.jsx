@@ -8,6 +8,7 @@ import { FilterBar, EMPTY_FILTERS } from './components/FilterBar.jsx';
 import { ReportList } from './components/ReportList.jsx';
 import { ReportDrawer } from './components/ReportDrawer.jsx';
 import { MapView } from './components/MapView.jsx';
+import { Campaigns } from './components/Campaigns.jsx';
 import { Toasts } from './components/Toasts.jsx';
 import { ShortcutsHelp } from './components/ShortcutsHelp.jsx';
 import { DEFAULT_SORT, filterReports, sortReports, summarize } from './lib/reports.js';
@@ -74,7 +75,7 @@ export function App({ api, usingFixtures = false, pollMs = 3000 }) {
           {usingFixtures && <Banner tone="info" data-testid="fixtures-banner">{t('fixturesBanner')}</Banner>}
         </div>
         {token ? (
-          <Dashboard api={api} token={token} pollMs={pollMs} onAuthError={logout} onLiveChange={setLiveInfo} />
+          <Dashboard api={api} token={token} usingFixtures={usingFixtures} pollMs={pollMs} onAuthError={logout} onLiveChange={setLiveInfo} />
         ) : (
           <div className="ops-login-wrap">
             <LoginScreen key={authError ?? 'login'} api={api} onLogin={login} initialError={authError} />
@@ -88,7 +89,7 @@ export function App({ api, usingFixtures = false, pollMs = 3000 }) {
 const isTypingTarget = (el) =>
   el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
 
-function Dashboard({ api, token, pollMs, onAuthError, onLiveChange }) {
+function Dashboard({ api, token, usingFixtures, pollMs, onAuthError, onLiveChange }) {
   const { t } = useT();
   const [reports, setReports] = useState(null); // null = first load pending
   const [invalid, setInvalid] = useState(0);
@@ -253,6 +254,7 @@ function Dashboard({ api, token, pollMs, onAuthError, onLiveChange }) {
       {invalid > 0 && <Banner tone="warn">{t('invalidRecords')} {invalid}</Banner>}
       <SummaryCards counts={counts} filters={filters} onApply={setFilters} />
       <FilterBar value={filters} onChange={setFilters} resultCount={visible.length}>
+        {!usingFixtures && <Campaigns token={token} />}
         <ShortcutsHelp open={helpOpen} onToggle={() => setHelpOpen((o) => !o)} />
       </FilterBar>
       <div className={`ops-workspace ${selected ? 'has-drawer' : ''}`}>

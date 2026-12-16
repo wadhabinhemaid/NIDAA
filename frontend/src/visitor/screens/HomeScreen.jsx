@@ -3,9 +3,11 @@ import { NidaaOrb, PrimaryButton, ArchFrame, stagger } from '../../shared/ui/ind
 import Shell from '../components/Shell.jsx';
 import { useVisitor } from '../state/VisitorContext.jsx';
 import Directions from '../components/Directions.jsx';
+import groups from '../i18n/group.json';
+import { Users } from 'lucide-react';
 
 export default function HomeScreen() {
-  const { t, go, resetDraft, recent } = useVisitor();
+  const { t, go, resetDraft, recent, lang } = useVisitor();
   const start = (r) => { resetDraft(); go(r); };
   const tiles = [
     { id: 'text', icon: Keyboard, title: t('typeInstead'), hint: t('typeHint'), on: () => start('text') },
@@ -29,6 +31,7 @@ export default function HomeScreen() {
           <div className="nd-rise" style={stagger(4)}>
             <PrimaryButton size="lg" block icon={Mic} onClick={() => start('voice')}>{t('speak')}</PrimaryButton>
           </div>
+          <PrimaryButton variant="glass" block icon={Users} onClick={() => go('group')}>{groups[lang].title}</PrimaryButton>
           <Directions />
           <div className="v-home__tiles">
             {tiles.map((x, i) => (

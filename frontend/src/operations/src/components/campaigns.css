@@ -1,0 +1,9 @@
+.ops-campaign { color: var(--nidaa-text); background: var(--nidaa-surface); width: min(94vw,640px); max-height: 85dvh; padding: 22px; border: 1px solid var(--nidaa-border); border-radius: 20px; margin:auto; overflow:auto; }
+.ops-campaign::backdrop { background: var(--nidaa-overlay); }
+.ops-campaign form { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); }
+.ops-campaign input,.ops-campaign button { font:inherit; border-radius:10px; padding:10px; }
+.ops-campaign input { display:block; width:100%; color:inherit; background:transparent; border:1px solid var(--nidaa-border); }
+.ops-campaign button { cursor:pointer; color:var(--nidaa-on-primary); background:var(--nidaa-primary); border:0; }
+.ops-campaign section { padding:14px; border:1px solid var(--nidaa-border); border-radius:14px; overflow-wrap:anywhere; }
+.ops-campaign :is(p,h2,h3,section) { margin-block:12px; }
+.ops-campaign code { user-select:all; font-size:1rem; }

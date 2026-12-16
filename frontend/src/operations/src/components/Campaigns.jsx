@@ -1,0 +1,77 @@
+import { useRef, useState } from 'react';
+import { useT } from '../i18n.js';
+import { Button } from '../ui/index.jsx';
+import './campaigns.css';
+
+export function Campaigns({ token }) {
+  const {lang} = useT();
+  const tr = (ar,en) => lang === 'ar' ? ar : en;
+  const dialog = useRef(null);
+  const [list,setList] = useState([]);
+  const [codes,setCodes] = useState(null);
+  const [error,setError] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const fields = [
+    ['company',tr('شركة العمرة','Operator'),90], ['group',tr('اسم الحملة','Group'),80],
+    ['season',tr('الموسم','Season'),50], ['days',tr('مدة التفعيل بالأيام','Days active'),365],
+    ['hotel',tr('الفندق والمدينة والعنوان','Hotel, city and address'),180],
+    ['meeting',tr('نقطة التجمع والمدينة','Meeting point and city'),180],
+    ['bus',tr('رقم الحافلة','Bus number'),40], ['stop',tr('موقف الحافلة والمدينة','Bus stop and city'),180],
+  ];
+  async function request(path, method='GET', data) {
+    const res = await fetch('/api/campaigns/'+path, {method, headers: {Authorization:'Bearer '+token,
+      'Content-Type':'application/json'}, body:data ? JSON.stringify(data) : undefined});
+    if (!res.ok) throw Error();
+    return res.json();
+  }
+  async function update(action) {
+    setBusy(true); setError(false);
+    try {
+      if (action) await action();
+      setList(await request('list'));
+    } catch { setError(true); }
+    finally { setBusy(false); }
+  }
+  function create(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    update(async () => {
+      setCodes(await request('create','POST',data));
+      form.reset();
+    });
+  }
+  return <>
+    <Button size="sm" variant="secondary" onClick={() => {dialog.current.showModal(); update();}}>
+      {tr('الحملات','Groups')}
+    </Button>
+    <dialog className="ops-campaign" ref={dialog} onClose={() => {setCodes(null);setList([]);}}>
+      <button type="button" style={{float:'inline-end'}} onClick={() => dialog.current.close()}>{tr('إغلاق','Close')}</button>
+      <h2>{tr('اشتراكات الحملات الموسمية','Seasonal groups')}</h2>
+      <p>{tr('تجربة بلا تحصيل مالي. استخدم بيانات وهمية فقط. تُحذف عند إعادة النشر.','Pilot only. No charges. Use fictitious data. Redeployment clears data.')}</p>
+      {error && <p role="alert">{tr('تعذر إتمام العملية. تحقق من البيانات والاتصال.','Check your details and connection.')}</p>}
+      {codes ? <section>
+        <strong>{tr('احفظ الرمزين قبل الإغلاق. سلّم كل رمز لصاحبه فقط.','Save both codes before closing. Deliver each separately.')}</strong>
+        <p>{tr('رمز المعتمرين','Pilgrim invitation')} <code dir="ltr">{codes.invite}</code></p>
+        <p>{tr('رمز المشرف الخاص','Private supervisor code')} <code dir="ltr">{codes.leader}</code></p>
+        <p>{tr('من صفحة نداء الرئيسية اختر «حملتي وفندقي» ثم أدخل الرمز المناسب.','Open My group & hotel from NIDAA home and use the appropriate code.')}</p>
+        <button onClick={() => setCodes(null)}>{tr('حفظت الرمزين','I saved both codes')}</button>
+      </section> : <form onSubmit={create}>
+        {fields.map(([name,label,max]) => <label key={name}>{label}
+          <input required name={name} {...(name==='days' ? {type:'number',min:1,max,defaultValue:30} : {maxLength:max,minLength:name==='group'||name==='season'?1:name==='company'?2:3})}/>
+        </label>)}
+        <button disabled={busy}>{tr('تفعيل حملة تجريبية','Activate pilot group')}</button>
+      </form>}
+      <h3>{tr('الحملات النشطة','Active groups')} · {list.length}</h3>
+      {list.map(c => <section key={c.id}>
+        <strong>{c.company} · {c.group}</strong>
+        <p>{c.season} · {tr('حتى','Until')} {new Date(c.expires*1000).toLocaleDateString(lang)}</p>
+        <p>{c.hotel} · {c.meeting}</p>
+        <button disabled={busy} onClick={() => {
+          if (window.confirm(tr('حذف الحملة وجميع حالاتها وإلغاء الرموز؟','Delete group, all check-ins and revoke codes?')))
+            update(async () => {await request('close/'+c.id,'DELETE'); if(codes?.id===c.id)setCodes(null);});
+        }}>{tr('إنهاء الاشتراك','End pilot')}</button>
+      </section>)}
+    </dialog>
+  </>;
+}

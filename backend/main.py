@@ -201,6 +201,10 @@ def change(id: UUID, update: Update, db=Depends(database)):
 
 app.include_router(api)
 
+# Separate pilot API keeps the shared v1 reports contract unchanged.
+from .campaigns import service
+app.mount("/api/campaigns", service(database, staff, token))
+
 
 class VisitorSite(StaticFiles):
     async def get_response(self, path, scope):

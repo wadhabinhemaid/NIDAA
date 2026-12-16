@@ -1,0 +1,180 @@
+"""Seasonal pilot. Only pseudonyms and explicit check-ins, never GPS history."""
+from hashlib import sha256
+from io import BytesIO
+from base64 import b64encode
+import qrcode
+from typing import Literal
+import secrets
+import time
+
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Input(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+
+class Campaign(Input):
+    company: str = Field(min_length=2, max_length=90)
+    group: str = Field(min_length=1, max_length=80)
+    season: str = Field(min_length=1, max_length=50)
+    hotel: str = Field(min_length=3, max_length=180)
+    meeting: str = Field(min_length=3, max_length=180)
+    bus: str = Field(min_length=1, max_length=40)
+    stop: str = Field(min_length=3, max_length=180)
+    days: int = Field(ge=1, le=365)
+
+
+class Join(Input):
+    alias: str = Field(min_length=1, max_length=40)
+    consent: Literal[True]
+
+
+class CheckIn(Input):
+    status: Literal["together", "returning", "hotel", "separated"]
+
+
+class Notice(Input):
+    kind: Literal["bus", "meeting", "hotel"]
+    minutes: int = Field(ge=0, le=180)
+
+
+class Attendance(Input):
+    card: str = Field(pattern="^[0-9A-F]{10}$")
+
+
+def digest(value):
+    return sha256(value).digest()
+
+
+def service(database, staff, token):
+    app = FastAPI(title="NIDAA seasonal groups", docs_url=None, redoc_url=None, openapi_url=None)
+
+    def connection(db=Depends(database)):
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("""CREATE TABLE IF NOT EXISTS campaigns (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, info TEXT, expires INTEGER,
+            invite BLOB UNIQUE, leader BLOB UNIQUE, notice TEXT, sent INTEGER, round INTEGER DEFAULT 0)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS members (
+            campaign INTEGER REFERENCES campaigns(id) ON DELETE CASCADE,
+            member BLOB PRIMARY KEY, alias TEXT, status TEXT, updated INTEGER,
+            card TEXT UNIQUE, present INTEGER, UNIQUE(campaign,alias))""")
+        with db:
+            db.execute("DELETE FROM campaigns WHERE expires<=?", (int(time.time()),))
+        return db
+
+    def describe(row):
+        return dict(id=row[0], **Campaign.model_validate_json(row[1]).model_dump(), expires=row[2],
+                    notice=Notice.model_validate_json(row[3]).model_dump() if row[3] else None,
+                    sent=row[4], round=row[5])
+
+    def lookup(db, role, key):
+        assert role in ("invite", "leader")
+        row = db.execute(f"SELECT id,info,expires,notice,sent,round FROM campaigns WHERE {role}=? AND expires>?",
+                         (digest(key), int(time.time()))).fetchone()
+        if not row:
+            raise HTTPException(403)
+        return describe(row)
+
+    @app.post("/create", dependencies=[Depends(staff)], status_code=201)
+    def create(info: Campaign, db=Depends(connection)):
+        invite, leader = secrets.token_urlsafe(12), secrets.token_urlsafe(20)
+        expires = int(time.time()) + info.days * 86400
+        with db:
+            cur = db.execute("INSERT INTO campaigns(info,expires,invite,leader) VALUES (?,?,?,?)",
+                             (info.model_dump_json(), expires, digest(invite.encode()), digest(leader.encode())))
+        return dict(id=cur.lastrowid, invite=invite, leader=leader, expires=expires)
+
+    @app.get("/list", dependencies=[Depends(staff)])
+    def campaigns(db=Depends(connection)):
+        return [describe(row) for row in db.execute("SELECT id,info,expires,notice,sent,round FROM campaigns ORDER BY id DESC")]
+
+    @app.delete("/close/{number}", dependencies=[Depends(staff)])
+    def close(number: int, db=Depends(connection)):
+        with db:
+            db.execute("DELETE FROM campaigns WHERE id=?", (number,))
+        return {"ok": True}
+
+    @app.get("/preview")
+    def preview(key=Depends(token), db=Depends(connection)):
+        return lookup(db, "invite", key)
+
+    @app.post("/join", status_code=201)
+    def join(data: Join, key=Depends(token), db=Depends(connection)):
+        member = secrets.token_urlsafe(24)
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            number = lookup(db, "invite", key)["id"]
+            if db.execute("SELECT COUNT(*) FROM members WHERE campaign=?", (number,)).fetchone()[0] >= 500:
+                raise HTTPException(409)
+            cur = db.execute("INSERT OR IGNORE INTO members VALUES (?,?,?,?,?,?,NULL)",
+                             (number, digest(member.encode()), data.alias, "joined", int(time.time()), secrets.token_hex(5).upper()))
+            if not cur.rowcount:
+                raise HTTPException(409)
+        return {"member": member}
+
+    @app.get("/roster")
+    def roster(key=Depends(token), db=Depends(connection)):
+        group = lookup(db, "leader", key)
+        rows = db.execute("SELECT alias,status,updated,present FROM members WHERE campaign=? ORDER BY updated DESC",
+                          (group["id"],))
+        return dict(group=group, members=[dict(alias=a, status=s, updated=u, present=p) for a, s, u, p in rows])
+
+    @app.post("/announce")
+    def announce(data: Notice, key=Depends(token), db=Depends(connection)):
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            number = lookup(db, "leader", key)["id"]
+            db.execute("UPDATE campaigns SET notice=?, sent=? WHERE id=?",
+                       (data.model_dump_json(), int(time.time()), number))
+        return roster(key, db)
+
+    @app.post("/round")
+    def reset(key=Depends(token), db=Depends(connection)):
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            number = lookup(db, "leader", key)["id"]
+            db.execute("UPDATE campaigns SET round=round+1,notice=NULL,sent=NULL WHERE id=?", (number,))
+            db.execute("UPDATE members SET present=NULL WHERE campaign=?", (number,))
+        return roster(key, db)
+
+    @app.post("/attend")
+    def attend(data: Attendance, key=Depends(token), db=Depends(connection)):
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            number = lookup(db, "leader", key)["id"]
+            cur = db.execute("UPDATE members SET present=COALESCE(present,?) WHERE campaign=? AND card=?",
+                             (int(time.time()), number, data.card))
+            if not cur.rowcount:
+                raise HTTPException(404)
+        return roster(key, db)
+
+    @app.get("/me")
+    def me(key=Depends(token), db=Depends(connection)):
+        row = db.execute("""SELECT c.id,c.info,c.expires,c.notice,c.sent,c.round,m.alias,m.status,m.updated,m.card,m.present
+            FROM campaigns c JOIN members m ON c.id=m.campaign WHERE m.member=? AND c.expires>?""",
+                         (digest(key), int(time.time()))).fetchone()
+        if not row:
+            raise HTTPException(403)
+        image = BytesIO()
+        qrcode.make(row[9]).save(image, format="PNG")
+        return dict(group=describe(row), alias=row[6], status=row[7], updated=row[8], card=row[9],
+                    qr=b64encode(image.getvalue()).decode(), present=row[10])
+
+    @app.post("/check")
+    def check(data: CheckIn, key=Depends(token), db=Depends(connection)):
+        with db:
+            cur = db.execute("UPDATE members SET status=?,updated=? WHERE member=?",
+                             (data.status, int(time.time()), digest(key)))
+            if not cur.rowcount:
+                raise HTTPException(403)
+        return me(key, db)
+
+    @app.delete("/leave")
+    def leave(key=Depends(token), db=Depends(connection)):
+        with db:
+            db.execute("DELETE FROM members WHERE member=?", (digest(key),))
+        return {"ok": True}
+
+    return app

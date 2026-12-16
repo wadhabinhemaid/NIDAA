@@ -11,7 +11,7 @@ const store = {
 };
 
 // Plain-word hash routes (#home) — work inside sandboxed previews and need no server rewrites.
-export const ROUTES = ['splash', 'language', 'home', 'voice', 'text', 'camera', 'analysis', 'location', 'review', 'sent', 'track', 'emergency', 'states'];
+export const ROUTES = ['splash', 'language', 'home', 'group', 'voice', 'text', 'camera', 'analysis', 'location', 'review', 'sent', 'track', 'emergency', 'states'];
 const ORDER = { splash: 0, language: 1, home: 2, voice: 3, text: 3, camera: 4, analysis: 5, location: 6, review: 7, sent: 8, track: 9, emergency: 3, states: 3 };
 const readRoute = () => { const r = window.location.hash.replace(/^#\/?/, ''); return ROUTES.includes(r) ? r : 'splash'; };
 

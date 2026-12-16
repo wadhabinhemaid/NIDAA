@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { Skeleton } from '../ui/index.jsx';
 import { useT } from '../i18n.js';
 import { mapPlacement } from '../lib/reports.js';
+import { density } from '../lib/density.js';
 import { clusterByPixels, topPriority } from '../lib/cluster.js';
 
 const MEDINA = [24.4672, 39.6111];
@@ -43,7 +44,9 @@ export function MapView({ reports, selectedId, onSelect, loading = false }) {
   const byId = useRef(new Map()); // report id -> { layer, single }
   const fitted = useRef(false);
   const latest = useRef({});
-  latest.current = { reports, selectedId, onSelect, t, lang };
+  const [heat, setHeat] = useState(false);
+  const cells = useMemo(() => heat ? density(reports) : [], [heat, reports]);
+  latest.current = { reports, selectedId, onSelect, t, lang, heat, cells };
   // Legend starts open on wide screens and collapsed on small maps, where it would cover markers.
   const [legendOpen, setLegendOpen] = useState(() => typeof window === 'undefined' || window.innerWidth > 1100);
 
@@ -56,6 +59,15 @@ export function MapView({ reports, selectedId, onSelect, loading = false }) {
     const dir = lg === 'ar' ? 'rtl' : 'ltr';
     layer.current.clearLayers();
     byId.current.clear();
+    if (latest.current.heat) {
+      m.closePopup();
+      for (const {center, count} of latest.current.cells) {
+        const color = token(count >= 10 ? '--nidaa-pri-urgent' : count >= 6 ? '--nidaa-pri-high' : '--nidaa-warn-border');
+        L.circle(center, {radius: 130, color, weight: 1, fillOpacity: .62})
+          .bindTooltip(String(count), {permanent: true, direction: 'center'}).addTo(layer.current);
+      }
+      return;
+    }
 
     const items = placeable().map((r) => {
       const p = m.latLngToLayerPoint([r.location.lat, r.location.lng]);
@@ -176,13 +188,18 @@ export function MapView({ reports, selectedId, onSelect, loading = false }) {
   );
 
   const fitAll = useCallback(() => {
-    const pts = placeable().map((r) => [r.location.lat, r.location.lng]);
+    const pts = latest.current.heat ? latest.current.cells.map(c => c.center) : placeable().map((r) => [r.location.lat, r.location.lng]);
     if (pts.length) map.current.flyToBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 16, duration: 0.5 });
   }, [placeable]);
 
   useEffect(() => {
     render();
-    if (!fitted.current && placeable().length > 0) {
+    if (heat) fitAll();
+  }, [heat, render, fitAll]);
+
+  useEffect(() => {
+    render();
+    if (!latest.current.heat && !fitted.current && placeable().length > 0) {
       const pts = placeable().map((r) => [r.location.lat, r.location.lng]);
       map.current.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 15 });
       fitted.current = true;
@@ -195,7 +212,7 @@ export function MapView({ reports, selectedId, onSelect, loading = false }) {
     const m = map.current;
     const r = latest.current.reports.find((x) => x.id === selectedId);
     render();
-    if (!r || !mapPlacement(r)) {
+    if (latest.current.heat || !r || !mapPlacement(r)) {
       m.closePopup();
       return;
     }
@@ -224,7 +241,15 @@ export function MapView({ reports, selectedId, onSelect, loading = false }) {
       <button type="button" className="ops-map-fit" onClick={fitAll} data-testid="fit-all">
         <span aria-hidden="true">⤢</span> {t('fitAll')}
       </button>
-      <div className={`ops-legend ${legendOpen ? '' : 'is-collapsed'}`} data-testid="map-legend">
+      <button type="button" className="ops-map-fit" style={{top: 58}} aria-pressed={heat} onClick={() => setHeat(v => !v)}>
+        {lang === 'ar' ? (heat ? 'عرض البلاغات' : 'الخريطة الحرارية') : (heat ? 'Report pins' : 'Heat map')}
+      </button>
+      {heat ? <div className="ops-legend" role="status">
+        <strong>{lang === 'ar' ? 'بلاغات كل منطقة' : 'Reports per area'}</strong>
+        <div dir="ltr">🟡 3–5　🟠 6–9　🔴 10+</div>
+        <div>{lang === 'ar' ? 'تظهر المناطق من ٣ بلاغات فأكثر' : 'Only areas with 3+ reports are shown'}</div>
+        {!cells.length && <div>{lang === 'ar' ? 'لا توجد كثافة كافية ضمن النتائج' : 'No qualifying areas in these results'}</div>}
+      </div> : <div className={`ops-legend ${legendOpen ? '' : 'is-collapsed'}`} data-testid="map-legend">
         <button type="button" className="ops-legend__title" aria-expanded={legendOpen} onClick={() => setLegendOpen((o) => !o)}>
           {t('legendTitle')} <span aria-hidden="true">{legendOpen ? '▾' : '▸'}</span>
         </button>
@@ -238,7 +263,7 @@ export function MapView({ reports, selectedId, onSelect, loading = false }) {
         <div className="ops-legend__row ops-legend__note"><span className="ops-legend__ring" aria-hidden="true" />{t('legendGps')}</div>
         <div className="ops-legend__row ops-legend__note"><span className="ops-legend__count" aria-hidden="true">2</span>{t('legendCluster')}</div>
         <div className="ops-legend__row ops-legend__note" data-testid="unmapped-count">{t('notOnMapCount')} <strong dir="ltr">{unmapped}</strong></div>
-      </div>
+      </div>}
     </div>
   );
 }

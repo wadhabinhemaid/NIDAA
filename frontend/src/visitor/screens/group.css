@@ -1,0 +1,24 @@
+.ng-page { display:grid; gap:16px; width:min(100%,620px); margin:auto; padding:12px 0 36px; overflow-wrap:anywhere; }
+.ng-page :is(h2,p) { margin:0; line-height:1.6; }
+.ng-page h2 { font-size:1.14rem; }
+.ng-panel,.ng-pass { padding:20px; border:1px solid var(--nd-glass-border); border-radius:22px; background:var(--nd-glass-bg-strong); box-shadow:var(--nd-shadow-1); min-width:0; }
+.ng-panel:not(details),.ng-page form,.ng-pass { display:grid; gap:13px; }
+.ng-page summary { cursor:pointer; font-weight:700; }
+.ng-page details[open] summary { margin-bottom:16px; }
+.ng-page :is(button,input:not([type=checkbox]),select),.ng-route { font:inherit; min-height:48px; width:100%; padding:10px 14px; border-radius:14px; border:1px solid #76a69c; }
+.ng-page :is(input,select) { color:#103d34; background:#fff; margin-top:5px; }
+.ng-page input[type=checkbox] { width:20px;height:20px;vertical-align:middle; }
+.ng-page button,.ng-route { display:flex; gap:12px; align-items:center; background:#086556; color:#fff; font-weight:700; cursor:pointer; text-decoration:none; justify-content:center; }
+.ng-page button:disabled { opacity:.55; }
+.ng-page button.ng-secondary,.ng-page button[aria-pressed=false] { color:inherit; background:transparent; }
+.ng-page .ng-pass { background:linear-gradient(120deg,#063d37,#076455); color:white; border-top:4px solid #deb87a; }
+.ng-pass img { border-radius:12px; max-width:44%; height:auto; }
+.ng-page code { user-select:all; overflow-wrap:anywhere; letter-spacing:1px; }
+.ng-identity { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.ng-page .ng-alert { background:#fff2d5; color:#503200; border-color:#ce9745; }
+.ng-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+.ng-route { background:transparent;color:inherit;justify-content:space-between; }
+.ng-route span:first-of-type { flex:1; }
+.ng-row { padding-block:10px; border-bottom:1px solid #80a79c66; }
+.ng-page small { display:block; font-size:.9rem; font-weight:400; line-height:1.6; }
+.ng-page [role=alert] { background:#ffe4e4;color:#8c1521;padding:12px;border-radius:12px; }
