@@ -97,6 +97,9 @@
 .nd-btn:active:not(:disabled) { transform: scale(0.97); }
 .nd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .nd-btn--block { width: 100%; }
+/* Long labels (Turkish, Arabic, small phones) wrap inside the pill instead of running off-screen. */
+.nd-btn { max-width: 100%; }
+.nd-btn__label { min-width: 0; white-space: normal; text-wrap: balance; text-align: center; line-height: 1.25; padding-block: 6px; }
 .nd-btn--lg { --h: 64px; font-size: var(--nd-fs-lg); padding: 0 var(--nd-s-6); }
 .nd-btn--sm { --h: 48px; font-size: var(--nd-fs-sm); padding: 0 var(--nd-s-4); }
 .nd-btn svg { flex: none; }
