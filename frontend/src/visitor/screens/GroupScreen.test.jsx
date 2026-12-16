@@ -11,7 +11,8 @@ it('keeps supervisor controls and package prices out of the visitor flow',async(
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
   sessionStorage.setItem('nidaa.group.v1','leader:legacy');
   const plans=[{limit:50,total:300,base:250,ar:'بداية'},{limit:150,total:720,base:600,ar:'نمو'}];
-  vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({regular:{ar:'تجربة',plans,percent:20}})})));
+  vi.stubGlobal('fetch',vi.fn(async url=>({ok:true,json:async()=>url.endsWith('/roster')?
+    {username:'demo',members:[],group:null}:{regular:{ar:'تجربة',plans,percent:20}}})));
   root=createRoot(el);
   await act(async()=>root.render(<GroupScreen key="personal"/>));
   expect(el.textContent).toContain(copy.ar.invite);
@@ -21,9 +22,18 @@ it('keeps supervisor controls and package prices out of the visitor flow',async(
   await act(async()=>root.render(<GroupScreen key="business" business/>));
   expect(el.textContent).toContain(copy.ar.leader);
   expect(el.textContent).not.toContain(copy.ar.invite);
+  expect(el.textContent).toContain('إنشاء حساب');
+  expect(el.textContent).toContain('تسجيل الدخول');
+  expect(el.textContent).not.toContain('باقات الحملات');
+  expect(el.textContent).not.toContain('حاسبة الموسم');
+  expect(fetch).not.toHaveBeenCalled();
+  sessionStorage.setItem('nidaa.business.v1','leader:test');
+  await act(async()=>root.render(<GroupScreen key="signed" business/>));
   expect(el.querySelector('[data-best=true]').textContent).toContain('بداية');
-  expect(fetch).toHaveBeenCalledTimes(1);
-  expect(fetch.mock.calls[0][0]).toBe('/api/campaigns/plans');
+  expect(fetch.mock.calls[1][0]).toBe('/api/campaigns/plans');
+  expect(fetch.mock.calls[1][1].headers.Authorization).toBe('Bearer test');
+  await act(async()=>[...el.querySelectorAll('button')].find(b=>b.textContent===copy.ar.logout).click());
+  expect(el.textContent).not.toContain('باقات الحملات');
 });
 let root;
 const group={company:'Test',group:'A',season:'Pilot',meeting:'Gate 2',hotel:'My hotel',stop:'Central stop',bus:'B7',

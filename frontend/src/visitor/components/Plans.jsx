@@ -1,6 +1,6 @@
 import {useState,useEffect} from 'react';
 
-export default function Plans({lang,active,used}) {
+export default function Plans({lang,active,used,credential}) {
   const [catalog,setCatalog]=useState(null);
   const [count,setCount]=useState(String(active?.expected || 50));
   const [period,setPeriod]=useState(active?.period || 'regular');
@@ -9,12 +9,12 @@ export default function Plans({lang,active,used}) {
   const money=n=>new Intl.NumberFormat(l,{maximumFractionDigits:2}).format(n)+tr(' ر.س',' SAR');
   useEffect(()=>{
     const ctrl=new AbortController();
-    fetch('/api/campaigns/plans',{signal:ctrl.signal}).then(r=>{
+    fetch('/api/campaigns/plans',{signal:ctrl.signal,redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+credential}}).then(r=>{
       if(!r.ok)throw Error();
       return r.json();
     }).then(setCatalog).catch(()=>{if(!ctrl.signal.aborted)setCatalog(false);});
     return ()=>ctrl.abort();
-  },[reload]);
+  },[reload,credential]);
   const season=catalog?.[period];
   const plan=Number.isInteger(+count)&&+count>0&&season?.plans.find(p=>+count<=p.limit);
   return <section className="ng-panel" lang={l} dir={ar?'rtl':'ltr'}>

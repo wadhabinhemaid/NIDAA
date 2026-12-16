@@ -3,6 +3,7 @@ import { Bus, Hotel, MapPin, Bell, Users } from 'lucide-react';
 import Shell from '../components/Shell.jsx';
 import SeasonQuote from '../components/SeasonQuote.jsx';
 import Plans from '../components/Plans.jsx';
+import BusinessLogin from '../components/BusinessLogin.jsx';
 import { walkingUrl } from '../components/Directions.jsx';
 import { useVisitor } from '../state/VisitorContext.jsx';
 import copy from '../i18n/group.json';
@@ -113,6 +114,7 @@ export default function GroupScreen({business=false}) {
   const destination=k=>k==='bus'?group.stop:group[k];
   const signIn=(mode,value)=>{const a=mode+':'+value;storage.write(sessionKey,a);setAuth(a);setCode('');setPreview(null);};
   function logout(){
+    if(leader && key) api('account/logout',key,{}).catch(()=>{});
     sequence.current++;setScan(false);setData(null);setPreview(null);setAuth('');setCode('');
     storage.write(sessionKey,'');setError('');setAck('');setCard('');setBusy(false);
   }
@@ -168,10 +170,25 @@ export default function GroupScreen({business=false}) {
       {business && !auth && <p>{entrance[lang][6]}</p>}
       <p className="nd-help">{c.pilot}</p>
       {error && <p role="alert">{error}</p>}
-      {!auth && !preview && <form className="ng-panel" onSubmit={login}>
-        {!business && <select aria-label={c.title} value={role} onChange={e=>{setRole(e.target.value);setCode('');setError('');}}>
+      {business && !auth && <BusinessLogin lang={lang} signIn={signIn} supervisor={{title:c.leader,form:
+        <form onSubmit={login}>
+          <label>{c.leader}<input type="password" dir="ltr" autoComplete="off" required maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/></label>
+          <button disabled={busy}>{t('next')}</button>
+        </form>}}/>}
+      {business && data?.username && <div className="ng-panel">
+        <strong>{tr('مرحبًا','Welcome')} · <bdi>{data.username}</bdi></strong>
+        {!group && <details><summary>{tr('ربط حملة برمز المشرف','Link a group with a supervisor code')}</summary>
+          <form onSubmit={e=>{e.preventDefault();run(async()=>{
+            await api('account/link',key,{code:code.trim()});setCode('');setData(await api('roster',key));
+          });}}>
+            <label>{c.leader}<input type="password" required autoComplete="off" maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/></label>
+            <button disabled={busy}>{t('next')}</button>
+          </form></details>}
+      </div>}
+      {!business && !auth && !preview && <form className="ng-panel" onSubmit={login}>
+        <select aria-label={c.title} value={role} onChange={e=>{setRole(e.target.value);setCode('');setError('');}}>
           {['invite','resume'].map(k=><option key={k} value={k}>{c[k]}</option>)}
-        </select>}
+        </select>
         <label>{c[role]}<input type="password" dir="ltr" autoComplete="off" required maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/></label>
         <button disabled={busy}>{t('next')}</button>
       </form>}
@@ -236,8 +253,8 @@ export default function GroupScreen({business=false}) {
       </>}
       {auth && <button disabled={busy} className="ng-secondary" onClick={logout}>{c.logout}</button>}
       {!business && !group && <HotelCard c={c} t={t}/>}
-      {business && <>
-        <Plans key={group?.id || 'preview'} lang={lang} active={group} used={members.length}/>
+      {business && leader && data && <>
+        <Plans key={group?.id || 'preview'} credential={key} lang={lang} active={group} used={members.length}/>
         <SeasonQuote lang={lang} title={c.partners}/>
       </>}
     </section>

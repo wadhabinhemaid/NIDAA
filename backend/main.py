@@ -203,7 +203,7 @@ app.include_router(api)
 
 # Separate pilot API keeps the shared v1 reports contract unchanged.
 from .campaigns import service
-app.mount("/api/campaigns", service(database, staff, token))
+app.mount("/api/campaigns", service(database, staff, token, is_staff))
 
 
 class VisitorSite(StaticFiles):

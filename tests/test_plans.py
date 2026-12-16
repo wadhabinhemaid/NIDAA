@@ -13,7 +13,8 @@ def verify_plans(c, staff, fill=False):
     headers={"Authorization":"Bearer "+staff}
     data=dict(company="Test Pilot",group="Sample",season="Trial",hotel="Test hotel",meeting="Test gate",
               bus="T7",stop="Test stop",days=1)
-    catalog=c.get("plans").json()
+    assert c.get("plans").status_code==401
+    catalog=c.get("plans",headers=headers).json()
     for period,totals in [("regular",[250,600,1500,2500]),("ramadan",[300,720,1800,3000]),("hajj",[325,780,1950,3250])]:
         assert [p["total"] for p in catalog[period]["plans"]]==totals
     for bad in [dict(expected=0),dict(expected=1001),dict(period="fake"),dict(expected=1,total=0)]:

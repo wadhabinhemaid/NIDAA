@@ -8,6 +8,9 @@ import secrets
 import time
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from . import business
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -64,9 +67,11 @@ def digest(value):
     return sha256(value).digest()
 
 
-def service(database, staff, token):
+def service(database, staff, token, is_staff):
     app = FastAPI(title="NIDAA seasonal groups", docs_url=None, redoc_url=None, openapi_url=None)
-    app.get("/plans")(catalog)
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request, exc):
+        return JSONResponse({"detail":"Invalid fields"}, status_code=422)
 
     def connection(db=Depends(database)):
         db.execute("PRAGMA foreign_keys=ON")
@@ -77,9 +82,18 @@ def service(database, staff, token):
             campaign INTEGER REFERENCES campaigns(id) ON DELETE CASCADE,
             member BLOB PRIMARY KEY, alias TEXT, status TEXT, updated INTEGER,
             card TEXT UNIQUE, present INTEGER, UNIQUE(campaign,alias))""")
+        business.init(db)
         with db:
             db.execute("DELETE FROM campaigns WHERE expires<=?", (int(time.time()),))
         return db
+
+    business.attach(app, connection, token)
+
+    @app.get("/plans")
+    def plans(key=Depends(token),db=Depends(connection)):
+        if not is_staff(key) and not business.owner(db,key):
+            lookup(db,"leader",key)
+        return catalog()
 
     def describe(row):
         info = Campaign.model_validate_json(row[1])
@@ -90,8 +104,10 @@ def service(database, staff, token):
 
     def lookup(db, role, key):
         assert role in ("invite", "leader")
-        row = db.execute(f"SELECT id,info,expires,notice,sent,round FROM campaigns WHERE {role}=? AND expires>?",
-                         (digest(key), int(time.time()))).fetchone()
+        account = business.owner(db,key) if role == "leader" else None
+        field, value = ("id",account[1]) if account else (role,digest(key))
+        row = db.execute(f"SELECT id,info,expires,notice,sent,round FROM campaigns WHERE {field}=? AND expires>?",
+                         (value, int(time.time()))).fetchone()
         if not row:
             raise HTTPException(403)
         return describe(row)
@@ -117,7 +133,9 @@ def service(database, staff, token):
 
     @app.get("/preview")
     def preview(key=Depends(token), db=Depends(connection)):
-        return lookup(db, "invite", key)
+        group = lookup(db, "invite", key)
+        group.pop("plan")
+        return group
 
     @app.post("/join", status_code=201)
     def join(data: Join, key=Depends(token), db=Depends(connection)):
@@ -136,10 +154,13 @@ def service(database, staff, token):
 
     @app.get("/roster")
     def roster(key=Depends(token), db=Depends(connection)):
+        account = business.owner(db,key)
+        if account and account[1] is None:
+            return dict(username=account[0],group=None,members=[])
         group = lookup(db, "leader", key)
         rows = db.execute("SELECT alias,status,updated,present FROM members WHERE campaign=? ORDER BY updated DESC",
                           (group["id"],))
-        return dict(group=group, members=[dict(alias=a, status=s, updated=u, present=p) for a, s, u, p in rows])
+        return dict(username=account[0] if account else None,group=group, members=[dict(alias=a, status=s, updated=u, present=p) for a, s, u, p in rows])
 
     @app.post("/announce")
     def announce(data: Notice, key=Depends(token), db=Depends(connection)):
@@ -179,7 +200,9 @@ def service(database, staff, token):
             raise HTTPException(403)
         image = BytesIO()
         qrcode.make(row[9]).save(image, format="PNG")
-        return dict(group=describe(row), alias=row[6], status=row[7], updated=row[8], card=row[9],
+        group = describe(row)
+        group.pop("plan")
+        return dict(group=group, alias=row[6], status=row[7], updated=row[8], card=row[9],
                     qr=b64encode(image.getvalue()).decode(), present=row[10])
 
     @app.post("/check")
