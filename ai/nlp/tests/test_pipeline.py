@@ -230,11 +230,21 @@ def test_audio_too_large(settings):
         analyze_assistance(audio=wav_bytes(), audio_filename="x.wav", provider=MockProvider(analysis=make_analysis()), settings=small)
 
 
-@pytest.mark.parametrize("transcript", ["", "  ", "Thanks for watching!", "اشتركوا في القناة"])
+@pytest.mark.parametrize("transcript", ["", "  ", "Thanks for watching!", "اشتركوا في القناة",
+                                        # Real output of the live STT model on a browser recording of pure noise
+                                        # (E2E S08, 2026-12-16), with avg_logprob -0.12: the confidence gate passes it.
+                                        "context:", "Transcript:"])
 def test_transcription_failure_or_hallucination(settings, transcript):
     with pytest.raises(AudioUnintelligibleError):
         analyze_assistance(audio=wav_bytes(), audio_filename="x.wav",
                            provider=MockProvider(analysis=make_analysis(), transcript=transcript), settings=settings)
+
+
+@pytest.mark.parametrize("transcript", ["Gate 5", "Help: I am lost", "بوابة ٥"])
+def test_short_real_requests_are_not_rejected_as_hallucination(settings, transcript):
+    res = analyze_assistance(audio=wav_bytes(), audio_filename="x.wav",
+                             provider=MockProvider(analysis=make_analysis(), transcript=transcript), settings=settings)
+    assert res["original_text"] == transcript
 
 
 def test_transcription_provider_failure(settings):

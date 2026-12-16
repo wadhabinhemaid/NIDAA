@@ -1,0 +1,50 @@
+{
+ "en": {
+  "analyze": "Understand my request",
+  "skipPhoto": "Continue without a photo",
+  "confirmSubmit": "Confirm and send",
+  "trackThis": "Track this report",
+  "usePhoto": "Use this photo",
+  "upload": "Upload photo",
+  "confirmOnMap": "Confirm on the map",
+  "confirmLocation": "Yes, this is right",
+  "refresh": "Refresh",
+  "gpsAllow": "Share",
+  "findReport": "Show status",
+  "typeInstead": "Type a message",
+  "continueNoLocation": "Continue without location",
+  "retry": "Try again"
+ },
+ "ar": {
+  "analyze": "افهم طلبي",
+  "skipPhoto": "المتابعة بدون صورة",
+  "confirmSubmit": "تأكيد وإرسال",
+  "trackThis": "متابعة هذا البلاغ",
+  "usePhoto": "استخدم هذه الصورة",
+  "upload": "رفع صورة",
+  "confirmOnMap": "التأكيد على الخريطة",
+  "confirmLocation": "نعم، هذا صحيح",
+  "refresh": "تحديث",
+  "gpsAllow": "مشاركة",
+  "findReport": "عرض الحالة",
+  "typeInstead": "اكتب رسالة",
+  "continueNoLocation": "المتابعة بدون موقع",
+  "retry": "حاول مجدداً"
+ },
+ "tr": {
+  "analyze": "Talebimi anla",
+  "skipPhoto": "Fotoğrafsız devam et",
+  "confirmSubmit": "Onayla ve gönder",
+  "trackThis": "Bu bildirimi takip et",
+  "usePhoto": "Bu fotoğrafı kullan",
+  "upload": "Fotoğraf yükle",
+  "confirmOnMap": "Haritada onayla",
+  "confirmLocation": "Evet, doğru",
+  "refresh": "Yenile",
+  "gpsAllow": "Paylaş",
+  "findReport": "Durumu göster",
+  "typeInstead": "Mesaj yazın",
+  "continueNoLocation": "Konumsuz devam et",
+  "retry": "Tekrar dene"
+ }
+}

@@ -213,6 +213,11 @@ def mount_site(application, directory):
         application.mount("/operations", StaticFiles(directory=operations, html=True))
         if not (directory / "index.html").is_file():
             application.add_api_route("/", operations_redirect, include_in_schema=False)
+    elif (directory / "index.html").is_file():
+        # Building the visitor app (vite, emptyOutDir) deletes dist/operations. Say so instead of
+        # silently serving the visitor app at /operations/. `npm run build:all` builds both in order.
+        print("NIDAA: frontend/dist/operations is missing - the dashboard is not served. "
+              "Run `npm run build:all` in frontend/.", flush=True)
     if (directory / "index.html").is_file():
         application.mount("/", VisitorSite(directory=directory, html=True))
 
