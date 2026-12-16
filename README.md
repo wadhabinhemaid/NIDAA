@@ -1,58 +1,52 @@
 # نِداء | NIDAA
 
-خادم المرحلة الأولى للتطوير المحلي. جرّب ببيانات وهمية فقط. لا يرسل بلاغات إلى جهات الطوارئ.
+**A multilingual help channel for visitors to Al Madinah.** A visitor speaks or types in their own language,
+optionally shows a photo of where they are; NIDAA understands the request, translates it into Arabic for staff,
+recognises nearby landmarks, and puts a report on the operations dashboard. The visitor tracks it in their language.
 
-راجع [تشغيل Docker والتخزين الدائم](backend/HOSTING.md) و[اختبار التكامل](backend/INTEGRATION.md).
+> Hackathon prototype (Al Madinah Thon 2026). **Simulation only — no report is sent to any emergency or
+> government service.** In an emergency call 997 (ambulance) or 911. All test data is synthetic.
 
-## التشغيل على Windows
+نداء قناة مساعدة متعددة اللغات لزوار المدينة المنورة: يتحدث الزائر بلغته أو يكتب، ويمكنه تصوير المكان، فيفهم النظام
+الطلب ويترجمه للعربية ويحدد المعلم القريب ويرسل بلاغاً إلى لوحة العمليات، ويتابع الزائر حالته بلغته. نموذج تجريبي فقط.
 
-من جذر المشروع، بعد الاستنساخ أنشئ البيئة مرة واحدة. النسخة المختبرة Python 3.12.14.
+| Part | Member | Path |
+|---|---|---|
+| Language & speech engine (OpenAI) | M01 | `ai/nlp/` |
+| Backend API, storage, contracts | M02 | `backend/`, `contracts/` |
+| Visitor app (ar / en / tr) | M03 | `frontend/src/visitor/` |
+| Operations dashboard | M04 | `frontend/src/operations/` |
+| Visual landmark recognition (CLIP) | M05 | `ai/vision/` |
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-```
-
-لتشغيل التجربة المحلية في كل مرة
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.demo
-```
-
-افتح http://127.0.0.1:8000/docs واضغط Try it out ثم Execute. أوقف الخادم عبر Ctrl+C.
-يظهر رمز موظف تجريبي مؤقت في الطرفية. لا تشاركه ولا تضعه في كود الواجهة.
-يستخدم وضع التجربة قاعدة مستقلة بلاحقة .fixture.db ويرسل X-NIDAA-Mode: fixture.
-التصنيف ثابت للتجربة والصورة لا تُطابق أي معلم. لا يوجد استدلال فعلي في هذا الوضع.
-
-## تجربة بلاغ
-
-كل المسارات تحت /api/v1. راجع [العقد المقترح](contracts/openapi.yaml) و[العينات](contracts/fixtures) و[المخططات](contracts/schemas).
-
-1. GET /health يعرض وضع المحركات واتصال SQLite. loaded يعني أن الدالة متاحة للاستيراد فقط.
-2. POST /assistance/analyze يستقبل language=tr وtext=Kayboldum أو audio بدل النص.
-3. POST /location/analyze يستقبل image أو lat وlng معاً بعد الإذن. يبقى المعلم unknown عند تقديم GPS فقط.
-4. بعد تأكيد الزائر أرسل POST /reports بنفس حقول المساعدة والموقع الاختياري بصيغة multipart/form-data. يعيد الخادم التحليل. احفظ data.id وdata.tracking_token من استجابة 201.
-5. في Authorize أدخل رمز المتابعة وحده لتجربة GET /reports/{id}. في طلبات HTTP استخدم Authorization: Bearer TOKEN.
-6. سجّل الخروج من Authorize وأدخل رمز الموظف لتجربة GET /reports ثم PATCH /reports/{id}/status بجسم JSON مثل {"status":"assigned"}. أعد قراءة البلاغ برمز الزائر.
-7. حالات البلاغ المتاحة هي new وassigned وin_progress وresolved.
-
-## التكامل المقترح للمراجعة مع الفريق
-
-- M01 يصدّر ai.nlp.analyze_assistance(language, text, audio).
-- M05 يصدّر ai.vision.analyze_location(image, lat, lng).
-- الدوال تستقبل معاملات مسماة وملفات bytes أو None وتعيد dict مطابقاً للمخطط خلال 15 ثانية. الصور JPEG/PNG حتى 12 ميغابكسل والصوت PCM WAV حتى 60 ثانية، والحد لكل ملف 5 MiB. لا يحفظ الخادم الملفات الخام.
-- M03 وM04 يستخدمان frontend/src/visitor وfrontend/src/operations والمكونات في frontend/src/shared/ui. استخدما proxy لمسار /api نحو الخادم المحلي أثناء التطوير.
-- للتشغيل دون عينات انسخ .env.example إلى .env واضبط STAFF_TOKEN عشوائياً على الخادم وDB_PATH خارج المجلد المتزامن، ثم شغّل الأمر التالي. ترجع الطلبات المعتمدة على محرك غائب 503. قبل النشر يلزم ضبط HTTPS وحدود الطلبات والتخزين الدائم وإدارة حسابات الموظفين.
+## Run it (Windows)
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app
+# 1. put your OpenAI key in a .env file next to the repo folder (never inside it):  ..\.env  →  OPENAI_API_KEY=...
+# 2. from the repo root:
+powershell -ExecutionPolicy Bypass -File scripts\start_windows.ps1
 ```
 
-## التحقق
+Visitor app http://127.0.0.1:8000/ · Dashboard http://127.0.0.1:8000/operations/ · API docs http://127.0.0.1:8000/docs.
+Docker and hosting: [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md).
+
+## Test it
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+python -m pytest -q                                   # backend + engines (mock providers)
+cd frontend; npm test; cd src/operations; npm test    # visitor + dashboard
+python tests/e2e/run_e2e.py --staff-file <token file> # real browser + live AI (~15 paid calls)
 ```
 
-نجحت 8 حالات محلياً على Windows باستخدام بيانات اختبار، تشمل دورة البلاغ والصلاحيات والتحقق من المدخلات وتعطل المحرك وتطابق OpenAPI. لم تُختبر محركات حقيقية أو واجهات الفريق بعد.
-بعد الاتفاق على تغييرات العقد أعد توليده بأمر `.\.venv\Scripts\python.exe -m backend.export` ثم أعد الاختبارات.
+## Documents
+- [System architecture](docs/SYSTEM_ARCHITECTURE.md) · [Integration report](docs/INTEGRATION_REPORT.md)
+- [Test report](docs/TEST_REPORT.md) · [AI evaluation](docs/AI_EVALUATION_REPORT.md)
+- [Security & privacy](docs/SECURITY_REVIEW.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md)
+- [Deployment](docs/DEPLOYMENT_GUIDE.md) · [Demo guide](docs/HACKATHON_DEMO_GUIDE.md) · [Changelog](CHANGELOG.md)
+- Member docs: [backend/API_WALKTHROUGH_AR.md](backend/API_WALKTHROUGH_AR.md) (M02 API walkthrough, Arabic), [backend/INTEGRATION.md](backend/INTEGRATION.md), [backend/HOSTING.md](backend/HOSTING.md),
+  [frontend/README.md](frontend/README.md), `ai/nlp/README.md`, `ai/vision/README.md`
+
+## Key numbers (synthetic data — see the AI evaluation for caveats)
+- Text: 95.9% category accuracy, **100% urgent recall** (98 held-out items, prompt v1.5).
+- Voice (TTS audio): 5.4% WER clean; at 10 dB SNR 18/24 rejected with "record again" + 997 guidance.
+- Landmarks: 60.7% correct-and-accepted, 94.4% of unknown places correctly rejected (threshold tuned on the test set).
+- End-to-end browser run: 22/23 checks passed; the one failure was a transient provider error that passed on rerun.
