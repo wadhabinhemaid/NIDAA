@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import hashlib
 import os
 import time
@@ -13,6 +14,20 @@ from PIL import Image
 from .models import Assistance, Location
 
 TIMEOUT_SECONDS = 15
+
+
+def timeout_seconds():
+    """Per-request limit for an engine call. Default 15 s (the team contract). OpenAI speech-to-text
+    latency is uneven (measured 2026-12-16: 5.5 s to 29 s for the same 5 s clip), so a deployment may
+    raise it with NIDAA_ANALYSIS_TIMEOUT_SECONDS (5-60). Beyond the limit the visitor gets a 503 -
+    never an invented result."""
+    raw = os.getenv("NIDAA_ANALYSIS_TIMEOUT_SECONDS", "").strip()
+    try:
+        return min(max(float(raw), 5.0), 60.0) if raw else TIMEOUT_SECONDS
+    except ValueError:
+        return TIMEOUT_SECONDS
+# uvicorn's logger is configured by the server, so these lines reach the console/log file.
+log = logging.getLogger("uvicorn.error")
 
 # The visitor app analyses a request (review screen), then sends the same fields to /reports.
 # Without this, every report cost a second OpenAI call and could be classified differently from
@@ -100,7 +115,8 @@ def engine(kind):
 
 async def invoke(kind, model, **inputs):
     try:
-        async with asyncio.timeout(TIMEOUT_SECONDS):
+        limit = timeout_seconds()
+        async with asyncio.timeout(limit):
             fn = await asyncio.to_thread(engine, kind)
             if not callable(fn):
                 raise RuntimeError("Provider unavailable")
@@ -117,8 +133,11 @@ async def invoke(kind, model, **inputs):
                 remember(key, output)
             return output
     except TimeoutError:
+        log.warning("NIDAA %s: timed out after %d s", kind, limit)
         raise HTTPException(503, "Provider timed out") from None
     except Exception as exc:
+        # Metadata only: the error type and its code - never the visitor's text, audio, image or a key.
+        log.warning("NIDAA %s failed: %s %s", kind, type(exc).__name__, getattr(exc, "code", ""))
         if visitor_error(exc):
             # M01 (language) messages are written for the visitor, in their language, with the
             # emergency numbers (e.g. unclear audio), so they are passed on. Other engines' input

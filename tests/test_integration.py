@@ -155,7 +155,8 @@ def test_failed_analysis_never_saves_partial_report(providers, monkeypatch, fail
     if failure == "missing":
         del nlp.analyze_assistance
     if failure == "timeout":
-        monkeypatch.setattr(analysis, "TIMEOUT_SECONDS", 0.1)
+        monkeypatch.delenv("NIDAA_ANALYSIS_TIMEOUT_SECONDS", raising=False)
+    monkeypatch.setattr(analysis, "TIMEOUT_SECONDS", 0.1)
     vision.analyze_location = invalid
     result = client.post(API + "/reports", data={"language":"tr", "text":"Kayboldum"},
                          files={"image":photo()})
@@ -256,3 +257,9 @@ def test_failed_analysis_is_never_cached(providers):
     assert client.post(API + "/assistance/analyze", data=form).status_code == 503
     assert client.post(API + "/assistance/analyze", data=form).status_code == 200
     assert len(attempts) == 2
+
+
+@pytest.mark.parametrize("raw, expected", [("", 15), ("35", 35.0), ("2", 5.0), ("999", 60.0), ("abc", 15)])
+def test_analysis_timeout_setting(monkeypatch, raw, expected):
+    monkeypatch.setenv("NIDAA_ANALYSIS_TIMEOUT_SECONDS", raw)
+    assert analysis.timeout_seconds() == expected
