@@ -197,3 +197,62 @@ def test_operations_mount(tmp_path, visitor):
         assert client.get("/docs").is_success
         if visitor:
             assert client.get("/").text == "visitor"
+
+
+def test_report_reuses_the_reviewed_analysis_instead_of_a_second_ai_call(providers):
+    """Review screen (analyze) then send (reports) with identical input = one engine call, and the
+    saved report carries exactly what the visitor reviewed."""
+    client, nlp, vision = providers
+    calls = []
+
+    def counted(**kwargs):
+        calls.append(kwargs)
+        return dict(sample("assistance"), reply="reply #%d" % len(calls))
+
+    nlp.analyze_assistance = counted
+    form = {"language": "tr", "text": "Kayboldum"}
+    reviewed = client.post(API + "/assistance/analyze", data=form).json()["data"]
+    saved = client.post(API + "/reports", data=form)
+    assert saved.status_code == 201
+    assert len(calls) == 1
+    assert saved.json()["data"]["assistance"] == reviewed
+
+    # Different text is a different request: the engine runs again.
+    client.post(API + "/reports", data={"language": "tr", "text": "Kayboldum!"})
+    assert len(calls) == 2
+
+
+def test_analysis_cache_can_be_disabled_and_expires(providers, monkeypatch):
+    client, nlp, _ = providers
+    calls = []
+    nlp.analyze_assistance = lambda **kwargs: calls.append(1) or sample("assistance")
+    form = {"language": "ar", "text": "ضايع"}
+
+    monkeypatch.setenv("NIDAA_ANALYSIS_CACHE_SECONDS", "0")
+    client.post(API + "/assistance/analyze", data=form)
+    client.post(API + "/assistance/analyze", data=form)
+    assert len(calls) == 2
+
+    monkeypatch.setenv("NIDAA_ANALYSIS_CACHE_SECONDS", "60")
+    client.post(API + "/assistance/analyze", data=form)
+    clock = analysis.time.monotonic() + 61
+    monkeypatch.setattr(analysis.time, "monotonic", lambda: clock)
+    client.post(API + "/assistance/analyze", data=form)
+    assert len(calls) == 4
+
+
+def test_failed_analysis_is_never_cached(providers):
+    client, nlp, _ = providers
+    attempts = []
+
+    def flaky(**kwargs):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise RuntimeError("provider down")
+        return sample("assistance")
+
+    nlp.analyze_assistance = flaky
+    form = {"language": "en", "text": "I am lost"}
+    assert client.post(API + "/assistance/analyze", data=form).status_code == 503
+    assert client.post(API + "/assistance/analyze", data=form).status_code == 200
+    assert len(attempts) == 2
