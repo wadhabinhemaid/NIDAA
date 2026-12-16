@@ -1,5 +1,6 @@
 import {useState,useEffect} from 'react';
 import {Broadcast,fields,MapView,Thread,Trips} from './HubTools.jsx';
+import VoiceRequest from './VoiceRequest.jsx';
 
 export function answer(question,data,c,tr){
   const s=question.toLowerCase(),g=data.group;
@@ -54,6 +55,7 @@ export default function MemberHub(props){
       <strong>{tr('التواصل مع إدارة الحملة','Contact your organizer')} · {data.supervisor}</strong>
       <button className="hub-sos" disabled={busy} onClick={()=>{if(confirm(tr('إرسال استغاثة لإدارة الحملة فقط؟','Send an SOS to your organizer only?')))act('participant/send',{body:'SOS',kind:'sos'});}}>SOS · {tr('أحتاج مساعدة','I need help')}</button>
       <small>{tr('يصل لإدارة الحملة داخل التطبيق فقط. لا يتصل بالطوارئ ولا يرسل موقعك تلقائيًا.','In-app organizer alert only. Does not call emergency services or automatically share location.')}</small>
+      <VoiceRequest {...{tr,lang,busy,act}}/>
       <details><summary>{tr('الرسائل والبلاغات','Chat and reports')} · {data.messages?.length||0}</summary><Thread {...props} person={data}/></details>
       {data.messages?.length>0 && <p aria-live="polite">{data.messages.at(-1).body} · {data.messages.at(-1).stage}</p>}
       <details><summary>{tr('مساعد الرحلة','Trip assistant')}</summary>
