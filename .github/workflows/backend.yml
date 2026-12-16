@@ -43,6 +43,27 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build:backend
+  visitor:
+    name: Visitor app tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - name: Production build talks to the real backend, never demo data
+        run: grep -q '/api/v1' dist/assets/*.js
   container:
     name: Verify team image
     runs-on: ubuntu-latest
