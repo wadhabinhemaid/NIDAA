@@ -4,7 +4,6 @@ import Shell from '../components/Shell.jsx';
 import { useVisitor } from '../state/VisitorContext.jsx';
 import Directions from '../components/Directions.jsx';
 import groups from '../i18n/group.json';
-import { entrance } from '../i18n/entrance.js';
 import { Users } from 'lucide-react';
 
 export default function HomeScreen() {
@@ -26,10 +25,7 @@ export default function HomeScreen() {
           <p className="v-home__orbhint" aria-hidden="true">{t('tapOrb')}</p>
         </div>
         <div className="v-home__content">
-          <div className="v-row" style={{justifyContent:'space-between'}}>
-            <p className="v-eyebrow nd-rise" style={stagger(1)}>{entrance[lang][1]} · {t('homeEyebrow')}</p>
-            <button type="button" className="v-chip" onClick={()=>go('business')}>{entrance[lang][4]}</button>
-          </div>
+          <p className="v-eyebrow nd-rise" style={stagger(1)}>{t('homeEyebrow')}</p>
           <h1 id="nd-main-heading" tabIndex={-1} className="v-home__title nd-rise" style={stagger(2)}>{t('homeTitle')}</h1>
           <p className="v-home__sub nd-rise" style={stagger(3)}>{t('homeSub')}</p>
           <div className="nd-rise" style={stagger(4)}>

@@ -24,7 +24,7 @@ export default function LanguageScreen() {
           <p className="v-sub nd-rise" style={stagger(3)}>{hasChosenLang ? t('welcomeSub') : 'اختر لغتك · Choose your language · Dilinizi seçin'}</p>
         </div>
         <div className="nd-rise" style={stagger(4)}><LanguageSelector value={hasChosenLang ? lang : null} onChange={setLang} label={t('langTitle')} /></div>
-        <div className="nd-rise" style={stagger(5)}><PrimaryButton size="lg" block iconEnd={ArrowRight} disabled={!hasChosenLang} onClick={() => go('choose')}>{t('langContinue')}</PrimaryButton></div>
+        <div className="nd-rise" style={stagger(5)}><PrimaryButton size="lg" block iconEnd={ArrowRight} disabled={!hasChosenLang} onClick={() => go('home')}>{t('langContinue')}</PrimaryButton></div>
       </main>
     </div>
   );

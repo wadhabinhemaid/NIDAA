@@ -1,3 +1,4 @@
+import ModeSwitch from './ModeSwitch.jsx';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Home, Mic, Camera, ListChecks, Siren, Globe, FlaskConical } from 'lucide-react';
 import { Logo, LanguageSelector, FloatingNavigation, Sheet, Atmosphere, StarLattice } from '../../shared/ui/index.js';
@@ -15,8 +16,8 @@ const JOURNEY = [
 
 export default function Shell({ children, showBack, wide, nav = true, flush = false }) {
   const { t, lang, setLang, route, go } = useVisitor();
-  const separate = route === 'choose' || route === 'business';
-  const start = separate || route === 'home' ? 'choose' : 'home';
+  const separate = ['home', 'choose', 'business'].includes(route);
+  const start = 'home';
   const [langOpen, setLangOpen] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -70,6 +71,7 @@ export default function Shell({ children, showBack, wide, nav = true, flush = fa
         </div>
       </header>
 
+      {separate && <ModeSwitch />}
       <div className="v-body">
         {!separate && <aside className="v-rail" aria-label={t('howTitle')}>
           <div className="v-rail__panel">
