@@ -50,11 +50,63 @@ api = APIRouter(prefix="/api/v1", responses={n: {"model": Failure} for n in code
 bearer = HTTPBearer(auto_error=False)
 
 
+def public():
+    """NIDAA_PUBLIC=true: reachable from the internet with real providers (e.g. a Hugging Face Space)."""
+    return os.getenv("NIDAA_PUBLIC", "false").lower() == "true"
+
+
+# Requests that can spend OpenAI credit. Limited per client and per day when the server is public,
+# so a shared link cannot run up the bill. Location analysis runs CLIP locally and is not limited.
+PAID = {("POST", "/api/v1/assistance/analyze"), ("POST", "/api/v1/reports")}
+_hits = {}          # client -> deque of monotonic timestamps
+_day = {"date": None, "count": 0}
+
+
+def _env_int(name, default):
+    try:
+        return max(1, int(os.getenv(name, default)))
+    except ValueError:
+        return default
+
+
+def client_key(request):
+    # Behind the host's proxy the visitor's address is the first X-Forwarded-For entry.
+    forwarded = request.headers.get("x-forwarded-for", "")
+    return forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+
+
+def rate_limited(request):
+    """Returns a message when this request must be refused, else None. Only active when public()."""
+    if not public() or (request.method, request.url.path) not in PAID:
+        return None
+    import time
+    from collections import deque
+    now = time.monotonic()
+    window = _env_int("NIDAA_RATE_WINDOW_SECONDS", 600)
+    per_client = _env_int("NIDAA_RATE_PER_CLIENT", 15)
+    today = datetime.now(timezone.utc).date()
+    if _day["date"] != today:
+        _day.update(date=today, count=0)
+    if _day["count"] >= _env_int("NIDAA_DAILY_AI_CAP", 300):
+        return "Daily limit of the public demo reached"
+    q = _hits.setdefault(client_key(request), deque())
+    while q and now - q[0] > window:
+        q.popleft()
+    if len(q) >= per_client:
+        return "Too many requests, please wait a few minutes"
+    q.append(now)
+    _day["count"] += 1
+    return None
+
+
 @app.middleware("http")
 async def response_headers(request: Request, call_next):
-    hosted = os.getenv("NIDAA_MODE") in {"demo", "production"}
+    hosted = os.getenv("NIDAA_MODE") in {"demo", "production"} or public()
     path = request.url.path
-    if hosted and path.split("/")[1] in {"docs", "redoc", "openapi.json"}:
+    limited = rate_limited(request)
+    if limited:
+        response = await failure(request, HTTPException(429, limited))
+    elif hosted and path.split("/")[1] in {"docs", "redoc", "openapi.json"}:
         response = await failure(request, HTTPException(404, "Not found"))
     elif hosted and request.method in {"POST", "PATCH"} and path.startswith("/api/"):
         # The two uploads may each be 5 MiB. Reserve 1 MiB for multipart overhead.
@@ -94,7 +146,8 @@ async def failure(request, exc):
     else:
         status, message = 500, "Internal error"
     return JSONResponse(dict(ok=False, data=None, error=dict(
-        code="INVALID_INPUT" if status == 413 else codes.get(status, "ERROR"),
+        # 429 exists only on a public deployment (rate_limited); it is not part of the shared contract.
+        code="INVALID_INPUT" if status == 413 else "RATE_LIMITED" if status == 429 else codes.get(status, "ERROR"),
         message=message)), status_code=status)
 
 

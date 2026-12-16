@@ -12,6 +12,7 @@ export function kindFromStatus(status) {
   if (status === 400 || status === 413 || status === 415 || status === 422) return 'input';
   if (status === 401 || status === 403) return 'auth';
   if (status === 404) return 'not_found';
-  if (status === 502 || status === 503 || status === 504) return 'unavailable';
+  // 429: the public demo's request limit — same visitor message ("temporarily unavailable, try again shortly").
+  if (status === 429 || status === 502 || status === 503 || status === 504) return 'unavailable';
   return 'server';
 }
