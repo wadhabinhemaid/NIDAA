@@ -4,6 +4,13 @@
 !backend/requirements.txt
 !ai/
 !ai/**/*.py
+!ai/nlp/data/emergency_guidance.json
+!ai/nlp/contracts/fixtures/*.json
+!ai/nlp/prompts/*.md
+!ai/vision/landmarks.json
+!ai/vision/data/index.npz
+ai/**/tests/
+ai/**/evaluation/
 !frontend/
 !frontend/src/
 !frontend/src/operations/

@@ -16,6 +16,28 @@ def fixtures():
     return os.getenv("USE_FIXTURES", "").lower() == "true"
 
 
+def sample_language():
+    return os.getenv("AI_PROVIDER", "").strip().lower() == "fixture"
+
+
+def provider_status(kind):
+    fn = engine(kind)
+    if not callable(fn):
+        return fn or "unavailable"
+    if kind == "assistance" and fn.__module__.startswith("ai.nlp"):
+        from ai.nlp import get_settings
+        settings = get_settings()
+        if settings.ai_provider == "fixture":
+            return "fixture" if settings.demo_mode else "unavailable"
+        if not settings.has_api_key:
+            return "unavailable"
+    if kind == "location" and fn.__module__.startswith("ai.vision"):
+        from ai.vision import engine as vision
+        if vision._engine is None:
+            return "not_ready"
+    return "loaded"
+
+
 def engine(kind):
     if fixtures():
         return "fixture"
@@ -45,9 +67,11 @@ async def invoke(kind, model, **inputs):
         raise HTTPException(503, "Provider timed out") from None
     except Exception as exc:
         if visitor_error(exc):
-            # The engine rejected the visitor's input (e.g. unclear audio). Its message is written for
-            # the visitor, in their language, with emergency numbers, so pass it on as 422.
-            raise HTTPException(422, exc.message) from None
+            # M01 (language) messages are written for the visitor, in their language, with the
+            # emergency numbers (e.g. unclear audio), so they are passed on. Other engines' input
+            # errors may carry internal details, so the visitor only sees a generic 422.
+            message = exc.message if kind == "assistance" else "Invalid input for " + kind
+            raise HTTPException(422, message) from None
         raise HTTPException(503, "Provider failed or timed out") from None
 
 
@@ -112,7 +136,7 @@ async def assistance(inputs):
 
 
 async def location(inputs):
-    if inputs["image"] is not None and not fixtures():
+    if not fixtures() and (inputs["image"] is not None or inputs["lat"] is not None):
         result = await invoke("location", Location, **inputs)
         if result.source in ("gps", "fused") and inputs["lat"] is None:
             raise HTTPException(503, "Unexpected GPS result")

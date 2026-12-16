@@ -21,6 +21,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DB_PATH=/data/nidaa.db USE_FIXT
 WORKDIR /app
 COPY backend/requirements.txt backend/
 COPY ai/nlp/requirements-runtime.txt ai/nlp/
+# M05 visual recognition needs PyTorch + Transformers (large). Default on so the image recognises
+# landmarks; build with --build-arg WITH_CLIP=false for a light GPS-only image.
+ARG WITH_CLIP=true
+RUN if [ "$WITH_CLIP" = true ]; then pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir transformers==4.57.6; fi
 RUN pip install --no-cache-dir -r backend/requirements.txt -r ai/nlp/requirements-runtime.txt && pip check \
     && mkdir -p /data && chown 10001:10001 /data
 COPY backend/*.py backend/
