@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import fixtures from '../fixtures/reports.dev.json';
 import { App } from '../src/App.jsx';
@@ -492,6 +492,18 @@ describe('round 3: keyboard shortcuts', () => {
     await user.keyboard('?'); // typing in the search box is not a shortcut
     expect(screen.queryByTestId('shortcuts-panel')).toBeNull();
     expect(screen.getByLabelText('بحث')).toHaveValue('?');
+  });
+
+  it('closing the drawer does not steal focus back from the search box ("Esc" then "/" quickly)', async () => {
+    const user = await signIn(fakeApi());
+    await user.click(screen.getAllByTestId('report-row')[0]);
+    expect(await screen.findByTestId('report-drawer')).toBeInTheDocument();
+    // Both keys before the next animation frame, like a fast keyboard user.
+    fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+    fireEvent.keyDown(document.body, { key: '/' });
+    expect(screen.getByLabelText('بحث')).toHaveFocus();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    expect(screen.getByLabelText('بحث')).toHaveFocus();
   });
 });
 
