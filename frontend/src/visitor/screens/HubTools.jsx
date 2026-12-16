@@ -10,17 +10,18 @@ export function MapView({points,zone,tr}){
   const signature=JSON.stringify([points,zone]);
   useEffect(()=>{
     if(!points.length && !zone)return;
+    const bounds=L.latLngBounds(points.map(p=>[p.lat,p.lng]));
+    // Compute geographic bounds before attaching layers. Circle.getBounds needs a projected map.
+    if(zone)bounds.extend(L.latLng(zone.lat,zone.lng).toBounds(2*zone.radius));
     const map=L.map(ref.current,{scrollWheelZoom:false});
+    map.fitBounds(bounds,{padding:[24,24],maxZoom:16});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-    const bounds=L.latLngBounds([]);
-    if(zone)bounds.extend(L.circle([zone.lat,zone.lng],{radius:zone.radius,color:'#097768',fillOpacity:.08}).addTo(map).getBounds());
+    if(zone)L.circle([zone.lat,zone.lng],{radius:zone.radius,color:'#097768',fillOpacity:.08}).addTo(map);
     for(const p of points){
       const xy=[p.lat,p.lng], label=document.createElement('span');
       label.textContent=p.label;
       L.circleMarker(xy,{radius:9,color:'#fff',weight:2,fillOpacity:1,fillColor:p.bus?'#2358aa':p.outside?'#bb3429':'#087462'}).bindTooltip(label).addTo(map);
-      bounds.extend(xy);
     }
-    map.fitBounds(bounds,{padding:[24,24],maxZoom:16});
     return ()=>map.remove();
   },[signature]);
   return points.length||zone?<div className="hub-map" ref={ref}/>:<small>{tr('لا توجد مواقع مشاركة الآن','No shared locations yet')}</small>;

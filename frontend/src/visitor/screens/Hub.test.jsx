@@ -1,7 +1,8 @@
 import {it,expect,vi} from 'vitest';
 import {act} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Broadcast} from './HubTools.jsx';
+import L from 'leaflet';
+import {MapView,Broadcast} from './HubTools.jsx';
 import {metrics} from './OwnerHub.jsx';
 import {answer,reminders} from './MemberHub.jsx';
 import copy from '../i18n/group.json';
@@ -38,4 +39,19 @@ it('requires consent to broadcast and cancels geolocation before deletion',async
     await click();expect(clearWatch).toHaveBeenCalledWith(42);
     expect(post).toHaveBeenLastCalledWith('participant/stop',{});
   }finally{act(()=>root.unmount());vi.unstubAllGlobals();}
+});
+it('mounts the campaign zone with and without locations and handles a bus-only map',async()=>{
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+  const svg=L.Browser.svg;
+  L.Browser.svg=true;
+  const node=document.createElement('div'),root=createRoot(node);
+  const zone={lat:24.4683,lng:39.6108,radius:800};
+  const point={lat:24.4392,lng:39.6173,label:'Demo'};
+  try{
+    for(const [area,points] of [[zone,[point]],[zone,[]],[null,[{...point,bus:true}]]]){
+      await act(async()=>root.render(<MapView points={points} zone={area} tr={a=>a}/>));
+      expect(node.querySelectorAll('.leaflet-map-pane')).toHaveLength(1);
+      expect(node.querySelectorAll('.leaflet-overlay-pane svg path')).toHaveLength(points.length+Number(!!area));
+    }
+  }finally{act(()=>root.unmount());L.Browser.svg=svg;vi.unstubAllGlobals();}
 });
