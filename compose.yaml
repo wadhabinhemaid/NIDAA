@@ -10,11 +10,14 @@ services:
       - staff_token
     volumes:
       - reports:/data
+      # CLIP weights (~1.7 GB) are downloaded once on first start and kept here.
+      - models:/models
     read_only: true
     tmpfs:
       - /tmp
 volumes:
   reports:
+  models:
 secrets:
   staff_token:
     file: ${NIDAA_STAFF_FILE:?Set NIDAA_STAFF_FILE to the local token file}

@@ -46,7 +46,7 @@ jobs:
   container:
     name: Verify team image
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,4 +63,10 @@ jobs:
           assert analyze_location(lat=0, lng=0)["source"] == "gps"
           assert pathlib.Path("ai/vision/data/index.npz").is_file()
           assert pathlib.Path("frontend/dist/operations/index.html").is_file()
+          assert pathlib.Path("frontend/dist/index.html").is_file()  # M03 visitor app
+          for f in ("ai/nlp/data/emergency_guidance.json", "ai/vision/landmarks.json"):
+              assert pathlib.Path(f).is_file(), f
+          assert list(pathlib.Path("ai/nlp/prompts").glob("*.md")), "M01 prompts missing"
+          import torch, transformers  # M05 CLIP runtime is in the image (WITH_CLIP=true default)
+          print("image OK: torch", torch.__version__, "transformers", transformers.__version__)
           PY
