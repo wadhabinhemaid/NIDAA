@@ -1,0 +1,16 @@
+.hub-stack,.hub-messages{display:grid;gap:12px;min-width:0}
+.hub-map{height:285px;border-radius:18px;isolation:isolate;direction:ltr}
+.hub-messages{max-height:330px;overflow:auto}
+.hub-message{padding:12px;border-radius:14px;background:#89b4ac29}
+.hub-message.owner{border-inline-start:4px solid #118673}
+.hub-message.sos,.ng-page button.hub-sos{background:#a22631;color:white;border-color:#a22631}
+.ng-page .ng-panel :is(select,input,textarea){min-width:0;max-width:100%;box-sizing:border-box}
+.ng-page .ng-grid strong{font-size:1.3rem}
+.hub-print{display:none}
+@media print{
+  body:has(.hub-print),body:has(.hub-print) *:has(.hub-print){display:block!important;overflow:visible!important;position:static!important;max-height:none!important;height:auto!important;width:100%!important;background:white!important;color:black!important;padding:0!important}
+  body:has(.hub-print) *:not(:has(.hub-print)):not(.hub-print):not(.hub-print *){display:none!important}
+  .hub-print{display:block;color:black;font-size:14px}
+  .hub-print table{border-collapse:collapse;width:100%}
+  .hub-print td,.hub-print th{border:1px solid #999;padding:8px;text-align:start}
+}

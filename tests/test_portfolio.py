@@ -45,6 +45,36 @@ def verify(c,staff):
         pos=dict(lat=24.4,lng=39.6)
         assert c.post("participant/position",headers=access,json=dict(pos,consent=False)).status_code==422
         assert c.post("participant/position",headers=access,json=dict(pos,consent=True)).status_code==200
+        from pathlib import Path
+        from io import BytesIO
+        from zipfile import ZipFile
+        image=next(Path("ai/vision/data/reference/quba_mosque").glob("*.jpg"))
+        files={"image":("photo.jpg",image.read_bytes(),"image/jpeg")}
+        assert c.post("hub/logo"+q,headers=user,files=files).status_code==200
+        assert c.post("participant/identify",headers=access,files=files,timeout=60).json()["match"]
+        post("hub/zone",lat=24.5,lng=39.7,radius=100)
+        post("hub/vehicle",bus="B2",stop="New stop",departure="2027-01-01T12:00")
+        post("hub/assign",card=card,bus="B2",supervisor="Pilot lead")
+        post("hub/beacon",bus="B2",lat=24.5,lng=39.6,consent=True)
+        post("hub/reply",card=card,body="Welcome")
+        for kind in ["report","sos","chat"]:
+            c.post("participant/send",headers=access,json=dict(kind=kind,body="Demo")).raise_for_status()
+        c.post("participant/rate",headers=access,json=dict(stars=4,note="Nice")).raise_for_status()
+        dashboard=c.get("roster"+q,headers=user).json()
+        pilot=dashboard["members"][0]
+        assert pilot["outside"] and pilot["stars"]==4 and pilot["supervisor"]=="Pilot lead"
+        assert len(pilot["messages"])==4 and dashboard["logo"]
+        case=dict(id=pilot["messages"][2]["id"],stage="working")
+        assert c.post("hub/stage?campaign="+str(ids[1]),headers=user,json=case).status_code==404
+        post("hub/stage",**case)
+        view=c.get("participant/trip",headers=access).json()
+        assert view["vehicles"][0]["position"]["lat"]==24.5 and view["group"]["bus"]=="B2"
+        assert view["messages"][2]["stage"]=="working"
+        assert c.get("hub/excel"+q,headers=access).status_code==403
+        with ZipFile(BytesIO(c.get("hub/excel"+q,headers=user).content)) as book:
+            assert b"Pilot lead" in book.read("xl/worksheets/sheet1.xml")
+        post("hub/park",bus="B2")
+        post("hub/remove",bus="B2")
         assert post("attend",card=card)["members"][0]["position"]["lat"]==24.4
         assert c.get("participant/trip",headers=access).json()["present"]
         assert c.post("participant/status",headers=access,json={"status":"hotel"}).json()["status"]=="hotel"

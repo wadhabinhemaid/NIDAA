@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bus, Hotel, MapPin, Bell, Users } from 'lucide-react';
 import {Portfolio,MemberEditor,TripCard} from './TripPanels.jsx';
+import Announcement from './Announcement.jsx';
+import OwnerHub from './OwnerHub.jsx';
+import MemberHub from './MemberHub.jsx';
 import Shell from '../components/OwnerShell.jsx';
 import SeasonQuote from '../components/SeasonQuote.jsx';
 import Plans from '../components/Plans.jsx';
@@ -18,10 +21,11 @@ const storage = {
 };
 
 async function api(path, code, body, method) {
+  const upload=body instanceof FormData;
   const res = await fetch('/api/campaigns/'+path, {
     method: method || (body ? 'POST' : 'GET'),
-    headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},
-    body:body ? JSON.stringify(body) : undefined, cache:'no-store', redirect:'error',
+    headers:{Authorization:'Bearer '+code,...(upload?{}:{'Content-Type':'application/json'})},
+    body:upload?body:body ? JSON.stringify(body) : undefined, cache:'no-store', redirect:'error',
   });
   if (!res.ok) throw Error(String(res.status));
   return res.json();
@@ -75,6 +79,7 @@ export default function GroupScreen() {
   const c=copy[lang];
   const tr=(ar,en)=>lang==='ar'?ar:en;
   const sessionKey='nidaa.trip.v2';
+  const [live,setLive]=useState(false);
   const [memberMode,setMemberMode]=useState(false);
   const [selected,setSelected]=useState(null);
   const [invitation,setInvitation]=useState(null);
@@ -132,7 +137,7 @@ export default function GroupScreen() {
     const id=++sequence.current;
     setBusy(true);setError('');setAck('');
     try{await fn();}
-    catch(e){if(id===sequence.current)setError(e.message==='404'?tr('بطاقة غير موجودة في هذه الحملة','Card not found in this group'):c.error);}
+    catch(e){if(id===sequence.current)setError(e.message==='422'?tr('تحقق من الحقول أو ارفع صورة JPEG أو PNG حتى ٥ ميجابايت.','Check fields or use a JPEG or PNG up to 5 MB.'):e.message==='404'?tr('بطاقة غير موجودة في هذه الحملة','Card not found in this group' ):tr('تعذر إتمام العملية. تحقق من الاتصال ثم أعد المحاولة.','Action failed. Check connection and retry.'));}
     finally{if(id===sequence.current){sequence.current++;setBusy(false);}}
   }
   function update(path,body,message){
@@ -164,8 +169,30 @@ export default function GroupScreen() {
       form.reset();setAck(t('done'));
     });
   }
+  const portal=member?'participant/trip':scoped('roster');
+  const activeKey=useRef('');
+  activeKey.current=auth+portal;
+  async function post(path,body){
+    const current=auth+portal;
+    await api(member?path:scoped(path),key,body);
+    const result=await api(portal,key);
+    if(activeKey.current===current)setData(result);
+  }
+  function act(path,body,done){
+    run(async()=>{await post(path,body);done?.();setAck(t('done'));});
+  }
+  function download(){
+    run(async()=>{
+      const r=await fetch('/api/campaigns/'+scoped('hub/excel'),{headers:{Authorization:'Bearer '+key},redirect:'error',cache:'no-store'});
+      if(!r.ok)throw Error(String(r.status));
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(await r.blob());a.download='NIDAA-'+group.id+'.xlsx';a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    });
+  }
+  const tools={data,setLive,c,tr,lang,busy,act,post,run,fmt,download,identify:file=>api('participant/identify',key,file)};
   function shareNotice() {
-    const text=group.company+' · '+group.group+'\n'+c.where+' '+destination(group.notice.kind)+'\n'+c.time+' '+noticeTime(group,lang);
+    const text=group.company+' · '+group.group+'\n'+c.where+' '+destination(group.notice.kind)+'\n'+c.time+' '+noticeTime(group,lang)+'\n'+(group.notice.message||'');
     if(navigator.share)navigator.share({text}).catch(()=>{});
     else navigator.clipboard.writeText(text).then(()=>setAck(t('copied'))).catch(()=>setError(t('serverMsg')));
   }
@@ -195,14 +222,18 @@ export default function GroupScreen() {
       {auth && !data && <p>{t('loading')}</p>}
       {group && <div className="ng-trip" key={group.id}>
         <div className="ng-pass">
+          {data.logo && <img alt={group.company} src={'data:image/png;base64,'+data.logo}/>}
           <small>{member?data.alias:tr('إدارة الحملة','Manage group')} · {group.season}</small>
           <h2 dir="auto">{group.company} · {group.group}</h2>
           <p>{c.bus} · {group.bus}</p>
         </div>
+        {ack && <p role="status">✓ {ack}</p>}
+        {member?<MemberHub {...tools}/>:<OwnerHub {...tools}/>}
         {group.notice && <div className="ng-panel ng-alert" role="status">
           <strong><Bell size={17}/> {c.notice}</strong>
           <p>{c.where} · {c[group.notice.kind]} — {destination(group.notice.kind)}</p>
           <p>{c.time} · {noticeTime(group,lang)}</p>
+          <Announcement key={JSON.stringify([group.notice,lang])} notice={group.notice} lang={lang} tr={tr}/>
           {leader && <button onClick={shareNotice}>{navigator.share?tr('مشاركة التنبيه','Share alert'):t('copy')}</button>}
         </div>}
         <div className="ng-panel">
@@ -211,12 +242,11 @@ export default function GroupScreen() {
           <Route icon={MapPin} address={group.meeting} title={c.meeting}/>
           <small>{t('startWalk')}</small>
         </div>
-        {ack && <p role="status">✓ {ack}</p>}
-        {member?<TripCard {...{data,c,tr,fmt,busy,update,locate,label}}/>:<>
+        {member?<TripCard {...{data,c,tr,fmt,busy,update,locate,label,live}}/>:<>
           <form className="ng-panel" onSubmit={e=>{e.preventDefault();update('agenda',{text:e.currentTarget.elements.agenda.value},t('done'));}}>
             <h2>{tr('أجندة الرحلة','Trip agenda')}</h2>
-            <label>{tr('البرنامج بتوقيت السعودية، كل موعد في سطر','One event per line, Saudi time')}
-              <textarea key={data.agenda} name="agenda" rows={4} maxLength={3000} defaultValue={data.agenda} placeholder={tr('الأحد ٨ صباحًا · التجمع أمام الفندق','Sunday 08:00 · Meet at hotel')}/>
+            <label>{tr('للتذكير التلقائي ابدأ كل سطر بتاريخ ووقت السعودية مثل 2027-01-03 08:00','Use Saudi time, one event per line starting with YYYY-MM-DD HH:mm')}
+              <textarea key={data.agenda} name="agenda" rows={4} maxLength={3000} defaultValue={data.agenda} placeholder={tr('2027-01-03 08:00 · التجمع أمام الفندق','Sunday 08:00 · Meet at hotel')}/>
             </label>
             <button disabled={busy}>{tr('نشر للأعضاء','Publish to members')}</button>
           </form>
@@ -247,11 +277,12 @@ export default function GroupScreen() {
                 <img width="150" height="150" alt="QR" src={'data:image/png;base64,'+badge.qr}/></div>}</div>)}
             <button className="ng-secondary" disabled={busy} onClick={()=>{if(window.confirm(tr('بدء جولة جديدة ومسح الحضور والتنبيه السابق؟','Reset attendance and alert for a new round?')))update('round',{},t('done'));}}>{tr('بدء جولة تحضير جديدة','New attendance round')}</button>
           </div>
-          <form className="ng-panel" onSubmit={e=>{e.preventDefault();update('announce',{kind,minutes:Number(minutes)},t('done'));}}>
+          <form className="ng-panel" onSubmit={e=>{e.preventDefault();update('announce',{kind,minutes:Number(minutes),message:e.currentTarget.elements.message.value,language:lang},t('done'));}}>
             <h2>{c.notice}</h2>
             <select value={kind} aria-label={c.where} onChange={e=>setKind(e.target.value)}>{targets.map(k=><option key={k} value={k}>{c[k]}</option>)}</select>
+            <label>{tr('ملاحظة اختيارية بلغة الواجهة · تُترجم على الأجهزة الداعمة','Optional note in your UI language · translated on supported devices')}<input name="message" maxLength={400}/></label>
             <label>{tr('التجمع بعد كم دقيقة؟','Meet in how many minutes?')}<input type="number" required min="0" max="180" value={minutes} onChange={e=>setMinutes(e.target.value)}/></label>
-            <small>{tr('يظهر التنبيه في حسابات الأعضاء ويمكن مشاركته خارجيًا.','Visible to members in the app. You can also share it elsewhere.')}</small>
+            <small>{tr('يظهر قالب التنبيه تلقائيًا بلغة كل عضو. تبقى العناوين كما كُتبت.','Templates appear in each member’s language. Addresses remain unchanged.')}</small>
             <button disabled={busy}>{tr('نشر التنبيه للأعضاء','Publish alert')}</button>
           </form>
           <button disabled={busy} className="ng-secondary" onClick={()=>{if(confirm(tr('إنهاء الحملة وحذف حسابات أعضائها وتفاصيلهم نهائيًا مع حفظ ملخص الحضور؟','End trip and permanently remove members, keeping only a summary?')))run(async()=>{const result=await api(scoped('finish'),key,{});setSelected(null);setData(result);setInvitation(null);setBadge(null);setScan(false);setCard('');});}}>{tr('إنهاء الحملة وأرشفتها','End and archive')}</button>

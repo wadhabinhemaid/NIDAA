@@ -29,6 +29,7 @@ ARG WITH_CLIP=true
 RUN if [ "$WITH_CLIP" = true ]; then pip install --no-cache-dir torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir transformers==4.57.6; fi
 RUN pip install --no-cache-dir -r backend/requirements.txt -r ai/nlp/requirements-runtime.txt && pip check \
     && mkdir -p /data /models && chown 10001:10001 /data /models
+RUN pip install --no-cache-dir opencv-python-headless==4.13.0.92 && python -c "import cv2"
 COPY backend/*.py backend/
 COPY ai/ ai/
 COPY --from=visitor /ui/dist/ frontend/dist/

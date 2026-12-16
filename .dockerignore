@@ -9,6 +9,8 @@
 !ai/nlp/prompts/*.md
 !ai/vision/landmarks.json
 !ai/vision/data/index.npz
+!ai/vision/data/reference/**/*.jpg
+!ai/vision/data/SOURCES.csv
 ai/**/tests/
 ai/**/evaluation/
 !frontend/

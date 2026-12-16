@@ -61,7 +61,7 @@ export function MemberEditor({m,tr,fmt,update,busy,activate,invitation,attend}) 
   </>;
 }
 
-export function TripCard({data,c,tr,fmt,busy,update,locate,label}) {
+export function TripCard({data,c,tr,fmt,busy,update,locate,label,live}) {
   const {profile:p={},shared,agenda,card,alias,qr,present,status}=data;
   return <>
     <article className="ng-panel">
@@ -82,9 +82,9 @@ export function TripCard({data,c,tr,fmt,busy,update,locate,label}) {
       <small>{tr('يرى المشرف حالتك. تغييرها لا يرسل بلاغ طوارئ.','Your organizer sees your status. This does not call emergency services.')}</small>
       <div className="ng-grid">{['together','returning','hotel','separated'].map(s=>
         <button key={s} disabled={busy} aria-pressed={status===s} onClick={()=>update('participant/status',{status:s},label(s))}>{label(s)}</button>)}</div>
-      <small>{tr('مشاركة اختيارية لمرة واحدة مع صاحب الحملة. يختفي الموقع بعد ساعة.','Optional one-time location sharing with your organizer for one hour.')}</small>
+      {!live && <><small>{tr('مشاركة اختيارية لمرة واحدة مع صاحب الحملة. يختفي الموقع بعد ساعة.','Optional one-time location sharing with your organizer for one hour.')}</small>
       <button disabled={busy} onClick={locate}>{tr('مشاركة موقعي الآن','Share my location now')}</button>
-      {shared && <button disabled={busy} className="ng-secondary" onClick={()=>update('participant/stop',{},tr('حُذف الموقع','Location deleted'))}>{tr('حذف موقعي المشارك','Delete shared location')} · {fmt(shared)}</button>}
+      {shared && <button disabled={busy} className="ng-secondary" onClick={()=>update('participant/stop',{},tr('حُذف الموقع','Location deleted'))}>{tr('حذف موقعي المشارك','Delete shared location')} · {fmt(shared)}</button>}</>}
     </article>
   </>;
 }

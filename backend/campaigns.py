@@ -10,7 +10,7 @@ import time
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from . import business
+from . import business, trip_hub
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -56,6 +56,8 @@ class CheckIn(Input):
 
 
 class Notice(Input):
+    message: str = Field(default="",max_length=400)
+    language: str = Field(default="",max_length=16)
     kind: Literal["bus", "meeting", "hotel"]
     minutes: int = Field(ge=0, le=180)
 
@@ -123,6 +125,7 @@ def service(database, staff, token, is_staff):
                 expires INTEGER,lat REAL,lng REAL,updated INTEGER)""")
             db.execute("""CREATE TABLE IF NOT EXISTS agendas(
                 campaign INTEGER PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE, text TEXT)""")
+            trip_hub.init(db)
             archive(db,int(time.time()))
         return db
 
@@ -138,7 +141,7 @@ def service(database, staff, token, is_staff):
         info = Campaign.model_validate_json(row[1])
         plan = next(p for p in catalog()[info.period]["plans"] if p["limit"] >= max(info.expected,info.capacity))
         return dict(id=row[0], **info.model_dump(), plan=plan, expires=row[2],
-                    notice=Notice.model_validate_json(row[3]).model_dump() if row[3] else None,
+                    notice=Notice.model_validate_json(row[3]).model_dump(exclude_defaults=True) if row[3] else None,
                     sent=row[4], round=row[5])
 
     def lookup(db, role, key, campaign=None):
@@ -246,6 +249,8 @@ def service(database, staff, token, is_staff):
             if account and sent:
                 member["position"]=dict(lat=lat,lng=lng,sent=sent)
             result["members"].append(member)
+        if account:
+            trip_hub.enrich(db,result)
         return result
 
     def owned_group(db,key,campaign):
@@ -323,7 +328,11 @@ def service(database, staff, token, is_staff):
         group.pop("capacity")
         image=BytesIO()
         qrcode.make(card).save(image,format="PNG")
-        return dict(group=group,agenda=agenda_text(db,number),alias=row[6],status=row[7],present=row[8],
+        extra=trip_hub.details(db,card)
+        vehicles=[v for v in trip_hub.buses(db,number) if v["bus"]==(extra["bus"] or group["bus"])]
+        if vehicles:
+            group.update(bus=vehicles[0]["bus"],stop=vehicles[0]["stop"])
+        return dict(**extra,**trip_hub.settings(db,number),vehicles=vehicles,group=group,agenda=agenda_text(db,number),alias=row[6],status=row[7],present=row[8],
                     profile=Profile.model_validate_json(row[9]).model_dump() if row[9] else {},
                     shared=row[10],card=card,qr=b64encode(image.getvalue()).decode())
 
@@ -416,4 +425,5 @@ def service(database, staff, token, is_staff):
             db.execute("DELETE FROM members WHERE member=?", (digest(key),))
         return {"ok": True}
 
+    trip_hub.attach(app,connection,token,owned_group,check_card)
     return app
