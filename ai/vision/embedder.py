@@ -1,10 +1,16 @@
 """Image embedders. The real one is pretrained CLIP; tests inject a fake."""
 from __future__ import annotations
 
+import threading
 from typing import Protocol, Sequence
 
 import numpy as np
 from PIL import Image
+
+# transformers' lazy imports are not thread-safe: the startup preload thread (ai/vision/__init__.py)
+# and a second loader (e.g. `python -m ai.vision.evaluate`) importing at the same time failed with
+# "cannot import name 'CLIPModel'". Serialise every model load.
+_LOAD_LOCK = threading.Lock()
 
 
 class Embedder(Protocol):
@@ -26,13 +32,17 @@ class ClipEmbedder:
     def _load(self) -> None:
         if self._model is not None:
             return
-        import torch  # imported lazily so tests/docs never need torch
-        from transformers import CLIPModel, CLIPProcessor
+        with _LOAD_LOCK:
+            if self._model is not None:
+                return
+            import torch  # imported lazily so tests/docs never need torch
+            from transformers import CLIPModel, CLIPProcessor
 
-        self._torch = torch
-        self._device = self._device or ("cuda" if torch.cuda.is_available() else "cpu")
-        self._model = CLIPModel.from_pretrained(self.model_name).to(self._device).eval()
-        self._processor = CLIPProcessor.from_pretrained(self.model_name)
+            self._torch = torch
+            self._device = self._device or ("cuda" if torch.cuda.is_available() else "cpu")
+            model = CLIPModel.from_pretrained(self.model_name).to(self._device).eval()
+            self._processor = CLIPProcessor.from_pretrained(self.model_name)
+            self._model = model  # set last: other threads only see a fully loaded embedder
 
     def embed(self, images: Sequence[Image.Image]) -> np.ndarray:
         self._load()

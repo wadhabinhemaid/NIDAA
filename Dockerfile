@@ -18,7 +18,7 @@ RUN npm run build
 
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DB_PATH=/data/nidaa.db USE_FIXTURES=false PORT=8000 \
-    HF_HOME=/models HF_HUB_DISABLE_TELEMETRY=1
+    HF_HOME=/models HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_XET=1
 WORKDIR /app
 COPY backend/requirements.txt backend/
 COPY ai/nlp/requirements-runtime.txt ai/nlp/
