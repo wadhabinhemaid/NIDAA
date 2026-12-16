@@ -15,7 +15,23 @@ class Input(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
 
+PLANS = [(50, 250, "بداية", "Starter"), (150, 600, "نمو", "Growth"),
+         (500, 1500, "احتراف", "Pro"), (1000, 2500, "مؤسسات", "Enterprise")]
+PERIODS = {"regular": (0, "الموسم العادي", "Regular"),
+           "ramadan": (20, "رمضان", "Ramadan"), "hajj": (30, "الحج", "Hajj")}
+
+
+def catalog():
+    return {key: {"ar": ar, "en": en, "percent": percent,
+                  "plans": [dict(limit=limit, base=base, ar=name, en=english,
+                                 total=base * (100 + percent) // 100)
+                            for limit, base, name, english in PLANS]}
+            for key, (percent, ar, en) in PERIODS.items()}
+
+
 class Campaign(Input):
+    expected: int = Field(default=500, ge=1, le=1000)
+    period: Literal["regular", "ramadan", "hajj"] = "regular"
     company: str = Field(min_length=2, max_length=90)
     group: str = Field(min_length=1, max_length=80)
     season: str = Field(min_length=1, max_length=50)
@@ -50,6 +66,7 @@ def digest(value):
 
 def service(database, staff, token):
     app = FastAPI(title="NIDAA seasonal groups", docs_url=None, redoc_url=None, openapi_url=None)
+    app.get("/plans")(catalog)
 
     def connection(db=Depends(database)):
         db.execute("PRAGMA foreign_keys=ON")
@@ -65,7 +82,9 @@ def service(database, staff, token):
         return db
 
     def describe(row):
-        return dict(id=row[0], **Campaign.model_validate_json(row[1]).model_dump(), expires=row[2],
+        info = Campaign.model_validate_json(row[1])
+        plan = next(p for p in catalog()[info.period]["plans"] if p["limit"] >= info.expected)
+        return dict(id=row[0], **info.model_dump(), plan=plan, expires=row[2],
                     notice=Notice.model_validate_json(row[3]).model_dump() if row[3] else None,
                     sent=row[4], round=row[5])
 
@@ -105,9 +124,10 @@ def service(database, staff, token):
         member = secrets.token_urlsafe(24)
         with db:
             db.execute("BEGIN IMMEDIATE")
-            number = lookup(db, "invite", key)["id"]
-            if db.execute("SELECT COUNT(*) FROM members WHERE campaign=?", (number,)).fetchone()[0] >= 500:
-                raise HTTPException(409)
+            group = lookup(db, "invite", key)
+            number = group["id"]
+            if db.execute("SELECT COUNT(*) FROM members WHERE campaign=?", (number,)).fetchone()[0] >= group["plan"]["limit"]:
+                raise HTTPException(409, "GROUP_FULL")
             cur = db.execute("INSERT OR IGNORE INTO members VALUES (?,?,?,?,?,?,NULL)",
                              (number, digest(member.encode()), data.alias, "joined", int(time.time()), secrets.token_hex(5).upper()))
             if not cur.rowcount:

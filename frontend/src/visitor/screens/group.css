@@ -22,3 +22,5 @@
 .ng-row { padding-block:10px; border-bottom:1px solid #80a79c66; }
 .ng-page small { display:block; font-size:.9rem; font-weight:400; line-height:1.6; }
 .ng-page [role=alert] { background:#ffe4e4;color:#8c1521;padding:12px;border-radius:12px; }
+.ng-plan { display:grid; gap:5px; padding:14px; border-radius:16px; border:1px solid #76a69c; align-content:start; }
+.ng-plan[data-best=true] { background:#075648; color:white; border-color:#deb87a; }

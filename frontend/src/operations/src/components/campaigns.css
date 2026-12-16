@@ -7,3 +7,4 @@
 .ops-campaign section { padding:14px; border:1px solid var(--nidaa-border); border-radius:14px; overflow-wrap:anywhere; }
 .ops-campaign :is(p,h2,h3,section) { margin-block:12px; }
 .ops-campaign code { user-select:all; font-size:1rem; }
+.ops-campaign select { display:block; width:100%; font:inherit; padding:10px; border-radius:10px; color:inherit; background:var(--nidaa-surface); border:1px solid var(--nidaa-border); }

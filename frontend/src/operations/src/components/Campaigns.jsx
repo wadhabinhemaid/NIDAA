@@ -11,6 +11,11 @@ export function Campaigns({ token }) {
   const [codes,setCodes] = useState(null);
   const [error,setError] = useState(false);
   const [busy,setBusy] = useState(false);
+  const [catalog,setCatalog] = useState(null);
+  const [expected,setExpected] = useState('50');
+  const [period,setPeriod] = useState('regular');
+  const selected=catalog?.[period];
+  const plan=Number.isInteger(+expected) && +expected>0 && selected?.plans.find(p=>p.limit>=Number(expected));
   const fields = [
     ['company',tr('شركة العمرة','Operator'),90], ['group',tr('اسم الحملة','Group'),80],
     ['season',tr('الموسم','Season'),50], ['days',tr('مدة التفعيل بالأيام','Days active'),365],
@@ -39,10 +44,11 @@ export function Campaigns({ token }) {
     update(async () => {
       setCodes(await request('create','POST',data));
       form.reset();
+      setExpected('50'); setPeriod('regular');
     });
   }
   return <>
-    <Button size="sm" variant="secondary" onClick={() => {dialog.current.showModal(); update();}}>
+    <Button size="sm" variant="secondary" onClick={() => {dialog.current.showModal(); update(async()=>setCatalog(await request('plans')));}}>
       {tr('الحملات','Groups')}
     </Button>
     <dialog className="ops-campaign" ref={dialog} onClose={() => {setCodes(null);setList([]);}}>
@@ -60,11 +66,20 @@ export function Campaigns({ token }) {
         {fields.map(([name,label,max]) => <label key={name}>{label}
           <input required name={name} {...(name==='days' ? {type:'number',min:1,max,defaultValue:30} : {maxLength:max,minLength:name==='group'||name==='season'?1:name==='company'?2:3})}/>
         </label>)}
-        <button disabled={busy}>{tr('تفعيل حملة تجريبية','Activate pilot group')}</button>
+        <label>{tr('عدد الأعضاء المتوقع','Expected members')}<input name="expected" required min="1" max="1000" type="number" value={expected} onChange={e=>setExpected(e.target.value)}/></label>
+        <label>{tr('فترة التسعير','Pricing season')}<select name="period" value={period} onChange={e=>setPeriod(e.target.value)}>
+          {Object.entries(catalog||{}).map(([id,s])=><option key={id} value={id}>{s[lang]} (+{s.percent}%)</option>)}
+        </select></label>
+        {plan && <output style={{gridColumn:'1/-1'}} aria-live="polite">
+          <strong>{plan[lang]} · {tr('حتى','Up to')} {plan.limit} {tr('عضو','members')}</strong>
+          <div>{tr('الأساسي','Base')} {plan.base} + {tr('الذروة','Peak')} {plan.total-plan.base} = {plan.total} {tr('ر.س للموسم','SAR per season')}</div>
+        </output>}
+        <button disabled={busy || !plan}>{tr('تفعيل حملة تجريبية','Activate pilot group')}</button>
       </form>}
       <h3>{tr('الحملات النشطة','Active groups')} · {list.length}</h3>
       {list.map(c => <section key={c.id}>
         <strong>{c.company} · {c.group}</strong>
+        <p>{c.plan[lang]} · {catalog?.[c.period]?.[lang]} · {c.plan.limit} {tr('عضو','members')} · {c.plan.total} {tr('ر.س','SAR')}</p>
         <p>{c.season} · {tr('حتى','Until')} {new Date(c.expires*1000).toLocaleDateString(lang)}</p>
         <p>{c.hotel} · {c.meeting}</p>
         <button disabled={busy} onClick={() => {

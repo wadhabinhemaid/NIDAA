@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Bus, Hotel, MapPin, Bell, Users } from 'lucide-react';
 import Shell from '../components/Shell.jsx';
 import SeasonQuote from '../components/SeasonQuote.jsx';
+import Plans from '../components/Plans.jsx';
 import { walkingUrl } from '../components/Directions.jsx';
 import { useVisitor } from '../state/VisitorContext.jsx';
 import copy from '../i18n/group.json';
@@ -229,7 +230,10 @@ export default function GroupScreen() {
       </>}
       {auth && <button disabled={busy} className="ng-secondary" onClick={logout}>{c.logout}</button>}
       {!group && <HotelCard c={c} t={t}/>}
-      {(!group || leader) && <SeasonQuote lang={lang} title={c.partners}/>}
+      {(!group || leader) && <>
+        <Plans key={group?.id || 'preview'} lang={lang} active={group} used={members.length}/>
+        <SeasonQuote lang={lang} title={c.partners}/>
+      </>}
     </section>
   </Shell>;
 }
