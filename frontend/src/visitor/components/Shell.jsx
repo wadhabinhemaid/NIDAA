@@ -59,7 +59,6 @@ export default function Shell({ children, showBack, wide, nav = true, flush = fa
           </button>
         )}
         <div className="v-header__end">
-          <div className="v-lang-inline"><LanguageSelector variant="inline" value={lang} onChange={setLang} label={t('language')} /></div>
           <button type="button" className="v-lang-btn" onClick={() => setLangOpen(true)} aria-haspopup="dialog" aria-label={`${t('language')}: ${langMeta.native}`}>
             <Globe size={18} aria-hidden="true" /><span>{langMeta.short}</span>
           </button>

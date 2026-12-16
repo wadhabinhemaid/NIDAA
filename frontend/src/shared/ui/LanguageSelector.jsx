@@ -4,6 +4,12 @@ export const LANGUAGES = [
   { code: 'ar', native: 'العربية', english: 'Arabic', dir: 'rtl', short: 'ع' },
   { code: 'en', native: 'English', english: 'English', dir: 'ltr', short: 'EN' },
   { code: 'tr', native: 'Türkçe', english: 'Turkish', dir: 'ltr', short: 'TR' },
+  { code: 'id', native: 'Bahasa Indonesia', english: 'Indonesian', dir: 'ltr', short: 'ID' },
+  { code: 'ms', native: 'Bahasa Melayu', english: 'Malay', dir: 'ltr', short: 'MS' },
+  { code: 'ur', native: 'اردو', english: 'Urdu', dir: 'rtl', short: 'UR' },
+  { code: 'bn', native: 'বাংলা', english: 'Bengali', dir: 'ltr', short: 'BN' },
+  { code: 'fil', native: 'Filipino', english: 'Filipino', dir: 'ltr', short: 'FIL' },
+  { code: 'pa-Arab-PK', native: 'پنجابی', english: 'Punjabi (Pakistan)', dir: 'rtl', short: 'PA' },
 ];
 
 /**
@@ -44,7 +50,7 @@ export default function LanguageSelector({ value, onChange, variant = 'list', la
           style={{ animationDelay: `${i * 70}ms` }}>
           <span>
             <span className="nd-lang__native" style={{ display: 'block' }}>{l.native}</span>
-            {l.code !== 'en' && <span className="nd-lang__en">{l.english}</span>}
+            {l.native !== l.english && <span dir="ltr" lang="en" className="nd-lang__en">{l.english}</span>}
           </span>
           <span className="nd-lang__tick" aria-hidden="true">{value === l.code && <Check size={18} strokeWidth={3} />}</span>
         </button>

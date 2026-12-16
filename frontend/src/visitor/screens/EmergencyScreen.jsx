@@ -18,7 +18,7 @@ export default function EmergencyScreen() {
           <span className="v-em__icon"><ShieldAlert size={30} aria-hidden="true" /></span>
           <p className="v-eyebrow">{t('emLead')}</p>
           <h1 id="nd-main-heading" tabIndex={-1} className="v-heading">{t('emTitle')}</h1>
-          <p className="v-em__msg">{EMERGENCY_MESSAGE[lang]}</p>
+          <p className="v-em__msg">{EMERGENCY_MESSAGE[lang] || t('emergencyCardSub')}</p>
         </div>
         <div className="v-em__lines">
           {lines.map((l, i) => (

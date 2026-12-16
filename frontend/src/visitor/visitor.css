@@ -2,6 +2,11 @@
    NIDAA Visitor — layouts & screens (mobile first → tablet 700px → desktop 1100px → wide 1600px)
    ========================================================================== */
 .v-app { min-height: 100dvh; display: flex; flex-direction: column; }
+.v-app .nd-lang:not(.nd-lang--inline) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 9px; }
+.v-app .nd-lang__opt { padding: 12px; gap: 6px; min-width: 0; }
+.v-app .nd-lang__native { font-size: 1.05rem; line-height: 1.6; }
+.v-app .nd-lang__tick { flex-shrink: 0; }
+.v-app :is(:lang(ur), :lang(pa), :lang(bn)) { letter-spacing: normal; }
 .v-stack { display: flex; flex-direction: column; gap: var(--nd-s-4); }
 .v-row { display: flex; gap: var(--nd-s-3); align-items: center; flex-wrap: wrap; }
 .v-center { align-items: center; text-align: center; }
@@ -378,8 +383,6 @@
 @media (min-width: 700px) {
   .v-main { max-width: 720px; padding-left: var(--nd-s-6); padding-right: var(--nd-s-6); padding-top: var(--nd-s-4); }
   .v-main--flush { padding-left: 0; padding-right: 0; max-width: none; }
-  .v-lang-btn { display: none; }
-  .v-lang-inline { display: block; }
   .v-home__arch { width: 300px; }
   .v-home__tiles { gap: var(--nd-s-3); }
   .v-tile { min-height: 132px; padding: 18px; }

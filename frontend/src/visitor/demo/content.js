@@ -1,5 +1,7 @@
+import additional from '../i18n/additional.json';
 /** Demonstration content (labelled "Demo" wherever it appears). Not produced by AI. */
 export const DEMO_TRANSCRIPTS = {
+  ...Object.fromEntries(Object.entries(additional).map(([lang, copy]) => [lang, copy.q1t])),
   ar: 'أنا تائه ولا أجد طريق العودة إلى الفندق، كنت مع مجموعتي قرب المسجد',
   en: 'I am lost and cannot find my way back to the hotel. I was with my group near the mosque.',
   tr: 'Kayboldum, otelime dönüş yolunu bulamıyorum. Camiye yakın grubumla birlikteydim.',

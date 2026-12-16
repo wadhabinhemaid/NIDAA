@@ -1,5 +1,6 @@
-// Visitor copy — Arabic, English, Turkish. Short, plain sentences for elderly and second-language readers.
+import additional from './additional.json';
 export const strings = {
+  ...additional,
   en: {
     directions: 'Get directions', destination: 'Place and city', otherPlace: 'Another destination',
     womenRawda: 'Rawdah visit for women', gate37: 'Southern courtyards facing Makkah Gate (37)',
