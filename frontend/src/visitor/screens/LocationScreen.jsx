@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useGeolocation } from '../hooks/useGeolocation.js';
+import { isDemo } from '../services/index.js';
 import { Check, MapPinned, RotateCcw, ArrowRight, Camera, ChevronDown } from 'lucide-react';
 import { GlassSurface, PrimaryButton, NidaaOrb } from '../../shared/ui/index.js';
 import Shell from '../components/Shell.jsx';
@@ -16,7 +18,14 @@ export default function LocationScreen() {
   const { t, lang, go, draft, patchDraft } = useVisitor();
   const loc = draft.location;
   const matched = loc?.status === 'matched' && has(loc);
-  const gps = draft.gps || (loc?.source === 'gps' && has(loc) ? { lat: loc.lat, lng: loc.lng } : null);
+  const { position, request, status } = useGeolocation();
+  const requested = useRef(false);
+  useEffect(() => {
+    if (isDemo || requested.current) return;
+    requested.current = true;
+    request();
+  }, [request]);
+  const gps = position || draft.gps || (loc?.source === 'gps' && has(loc) ? { lat: loc.lat, lng: loc.lng } : null);
   const [picking, setPicking] = useState(false);
   const [manual, setManual] = useState(null);
   const [cand, setCand] = useState(null);
@@ -33,15 +42,19 @@ export default function LocationScreen() {
     return m;
   }, [landmark, gps, manual, cand, t]);
 
-  const decide = (c) => { patchDraft({ confirmedLocation: c, locationDecided: true }); go(draft.assistance ? 'review' : 'voice'); };
+  const decide = (c) => {
+    patchDraft({ gps: c?.kind === 'gps' ? gps : null, confirmedLocation: c, locationDecided: true });
+    go(draft.assistance ? 'review' : 'voice');
+  };
+  const confirmGps = () => decide({ lat: gps.lat, lng: gps.lng, kind: 'gps', name: t('locGps') });
   const confirm = () => {
     if (manual) return decide({ ...manual, kind: 'manual', name: t('locManual') });
     if (landmark) return decide({ lat: landmark.lat, lng: landmark.lng, kind: cand ? 'candidate' : 'landmark', name: landmark.name });
-    if (gps) return decide({ lat: gps.lat, lng: gps.lng, kind: 'gps', name: t('locGps') });
+    if (gps) return confirmGps();
     return decide(null);
   };
   const mode = picking ? 'picking' : manual ? 'manual' : landmark ? 'matched' : gps ? 'gps' : 'unknown';
-  const srcKey = manual || cand ? 'source_manual' : `source_${loc?.source || (gps ? 'gps' : 'none')}`;
+  const srcKey = manual || cand ? 'source_manual' : mode === 'gps' ? 'source_gps' : `source_${loc?.source || 'none'}`;
 
   return (
     <Shell showBack wide nav={false} flush>
@@ -67,12 +80,18 @@ export default function LocationScreen() {
                   {mode === 'manual' && <span className="nd-ltr">{manual.lat.toFixed(5)}, {manual.lng.toFixed(5)}</span>}
                   {mode === 'matched' && landmark.name}
                   {mode === 'gps' && t('gpsOnlyTitle')}
-                  {mode === 'unknown' && t('unknownTitle')}
+                  {mode === 'unknown' && t(status === 'locating' ? 'gpsLocating' : 'unknownTitle')}
                 </p>
                 <p className="v-loc__note">{mode === 'matched' ? t('locApprox') : mode === 'gps' ? t('gpsOnlyMsg') : mode === 'unknown' ? t('unknownMsg') : ''}</p>
               </div>
               <NidaaOrb className="v-loc__orb" state={mode === 'unknown' ? 'error' : 'confirm'} size={44} label={t('stateConfirm')} shared />
             </div>
+            {!gps && !picking && !manual && ['denied', 'unavailable'].includes(status) && (
+              <div role="status">
+                <p className="nd-help">{t(status === 'denied' ? 'gpsDenied' : 'unknownMsg')}</p>
+                <PrimaryButton size="sm" variant="glass" onClick={request}>{t('retry')}</PrimaryButton>
+              </div>
+            )}
             {mode !== 'unknown' && mode !== 'picking' && (
               <div className="v-row" style={{ justifyContent: 'space-between' }}>
                 <span className="nd-pill">{t('locSourceLabel')}: {t(srcKey)}{draft.gps?.demo ? ' · Demo' : ''}</span>
@@ -106,6 +125,7 @@ export default function LocationScreen() {
                 ) : (
                   <>
                     <PrimaryButton size="lg" icon={Check} onClick={confirm}>{t('confirmLocation')}</PrimaryButton>
+                    {gps && mode !== 'gps' && <PrimaryButton variant="glass" onClick={confirmGps}>{t('locGps')}</PrimaryButton>}
                     <PrimaryButton size="lg" variant="glass" icon={manual ? RotateCcw : MapPinned} onClick={() => { setManual(null); setPicking(true); setCollapsed(true); }}>{t('correctLocation')}</PrimaryButton>
                   </>
                 )}
