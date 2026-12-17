@@ -126,7 +126,7 @@ def attach(app, connection, token):
         with db:
             db.execute("BEGIN IMMEDIATE")
             identity = owner(db,key)
-            if not identity:
+            if not identity or identity[0].startswith('#demo-'):
                 raise HTTPException(403)
             campaign = db.execute("SELECT id FROM campaigns WHERE leader=? AND expires>?",
                 (hashlib.sha256(data.code.get_secret_value().strip().encode()).digest(),int(time.time()))).fetchone()
@@ -147,7 +147,9 @@ def attach(app, connection, token):
     def remove(key=Depends(token),db=Depends(connection)):
         with db:
             identity=owner(db,key)
-            if not identity:
+            if not identity or identity[0].startswith('#demo-'):
                 raise HTTPException(403)
             db.execute("DELETE FROM owners WHERE name=?",(identity[0],))
         return {"ok":True}
+
+    return throttle

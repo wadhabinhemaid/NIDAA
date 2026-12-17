@@ -10,7 +10,7 @@ import time
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from . import business, trip_hub
+from . import business, trip_hub, trip_preview
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -129,7 +129,8 @@ def service(database, staff, token, is_staff):
             archive(db,int(time.time()))
         return db
 
-    business.attach(app, connection, token)
+    throttle=business.attach(app, connection, token)
+    trip_preview.attach(app,connection,token,Campaign,throttle)
 
     @app.get("/plans")
     def plans(key=Depends(token),db=Depends(connection)):
@@ -222,7 +223,7 @@ def service(database, staff, token, is_staff):
     @app.get("/roster")
     def roster(key=Depends(token), db=Depends(connection),campaign:int|None=None):
         account = business.owner(db,key)
-        result=dict(username=account[0] if account else None,group=None,members=[],current=[],past=[])
+        result=dict(username=("رفقة طيبة" if account[0].startswith("#demo-") else account[0]) if account else None,group=None,members=[],current=[],past=[])
         if account:
             for row in db.execute("""SELECT id,info,expires,notice,sent,round FROM campaigns
                     JOIN owned ON campaign=id WHERE name=? ORDER BY id DESC""",(account[0],)):

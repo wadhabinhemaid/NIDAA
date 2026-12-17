@@ -7,7 +7,7 @@ import { estimate } from '../components/SeasonQuote.jsx';
 vi.mock('../components/OwnerShell.jsx',()=>({default:({children})=>children}));
 vi.mock('../state/VisitorContext.jsx',()=>({useVisitor:()=>({lang:'ar',t:k=>k})}));
 const el=document.createElement('div');
-it('shows only business sign-in and hides pricing until authenticated',async()=>{
+it('offers immediate role selection and hides pricing until authenticated',async()=>{
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
   sessionStorage.setItem('nidaa.group.v1','leader:legacy');
   const plans=[{limit:50,total:300,base:250,ar:'بداية'},{limit:150,total:720,base:600,ar:'نمو'}];
@@ -15,16 +15,16 @@ it('shows only business sign-in and hides pricing until authenticated',async()=>
     {username:'demo',members:[],group:null}:{regular:{ar:'تجربة',plans,percent:20}}})));
   root=createRoot(el);
   await act(async()=>root.render(<GroupScreen key="personal"/>));
-  expect(el.textContent).toContain('بوابة صاحب الحملة');
+  expect(el.textContent).toContain('صاحب الحملة');
   expect(el.textContent).not.toContain('شخصي');
   expect(el.textContent).toContain('عضو الحملة');
   expect(el.textContent).not.toContain(copy.ar.invite);
-  expect(el.textContent).toContain('إنشاء حساب');
-  expect(el.textContent).toContain('تسجيل الدخول');
+  expect(el.textContent).not.toContain('إنشاء حساب');
+  expect(el.textContent).not.toContain('تسجيل الدخول');
   expect(el.textContent).not.toContain('باقات الحملات');
   expect(el.textContent).not.toContain('حاسبة الموسم');
   expect(fetch).not.toHaveBeenCalled();
-  sessionStorage.setItem('nidaa.trip.v2','leader:test');
+  sessionStorage.setItem('nidaa.trip.v3','leader:test');
   await act(async()=>root.render(<GroupScreen key="signed" business/>));
   expect(el.querySelector('[data-best=true]').textContent).toContain('بداية');
   expect(fetch.mock.calls[1][0]).toBe('/api/campaigns/plans');
@@ -55,7 +55,7 @@ it('renders translated alerts with Saudi time in all nine locales',()=>{
 });
 it('opens the owner roster with attendance and QR controls',async()=>{
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
-  sessionStorage.setItem('nidaa.trip.v2','leader:test');
+  sessionStorage.setItem('nidaa.trip.v3','leader:test');
   group.plan={ar:'نمو',limit:150};
   vi.stubGlobal('fetch',vi.fn(async url=>({ok:true,json:async()=>url.endsWith('roster')?
     {group,members:[{alias:'Test A',card:'ABC1234567',status:'joined',updated:group.sent}]}:
@@ -71,7 +71,7 @@ it('opens the owner roster with attendance and QR controls',async()=>{
 });
 it('shows the member only their own hotel, agenda, QR and status controls',async()=>{
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
-  sessionStorage.setItem('nidaa.trip.v2','member:test');
+  sessionStorage.setItem('nidaa.trip.v3','member:test');
   vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({group,alias:'M1',card:'AA12345678',
     profile:{hotel:'Special Hotel',room:'A5'},agenda:'Breakfast 08:00',status:'joined',qr:'abc'})})));
   root=createRoot(el);
@@ -81,4 +81,19 @@ it('shows the member only their own hotel, agenda, QR and status controls',async
   expect(el.querySelector('a').href).toContain('Special+Hotel');
   expect(el.textContent).not.toContain('إضافة معتمر');
   expect(el.textContent).not.toContain('ترقية الاشتراك');
+});
+it('enters either preview role without a password and reuses this browser sandbox',async()=>{
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+  vi.stubGlobal('fetch',vi.fn(async url=>({ok:true,json:async()=>url.includes('/demo/')?
+    {session:'preview'}:url.endsWith('roster')?{username:'demo',members:[],group:null}:{}})));
+  root=createRoot(el);
+  await act(async()=>root.render(<GroupScreen/>));
+  const choose=async name=>act(async()=>[...el.querySelectorAll('button')].find(b=>b.textContent===name).click());
+  await choose('صاحب الحملة');
+  expect(el.querySelector('input[type=password]')).toBeNull();
+  await choose('عضو الحملة');
+  const calls=fetch.mock.calls.filter(([url])=>url.includes('/demo/'));
+  expect(calls.map(x=>x[0])).toEqual(['/api/campaigns/demo/leader','/api/campaigns/demo/member']);
+  expect(calls[0][1].headers.Authorization).toBe(calls[1][1].headers.Authorization);
+  expect(fetch.mock.calls.some(([url])=>url.endsWith('/participant/trip'))).toBe(true);
 });

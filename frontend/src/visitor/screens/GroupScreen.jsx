@@ -14,6 +14,16 @@ import copy from '../i18n/group.json';
 import { entrance } from '../i18n/entrance.js';
 import './group.css';
 
+let browserId;
+function demoId(){
+  try{browserId=localStorage.getItem('nidaa.preview')||browserId;}catch{}
+  if(!/^[a-f0-9]{64}$/.test(browserId||'')){
+    browserId=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+    try{localStorage.setItem('nidaa.preview',browserId);}catch{}
+  }
+  return browserId;
+}
+
 const targets = ['meeting','bus','hotel'];
 const storage = {
   read(key) { try { return sessionStorage.getItem(key) || ''; } catch { return ''; } },
@@ -78,7 +88,21 @@ export default function GroupScreen() {
   const {lang,t}=useVisitor();
   const c=copy[lang];
   const tr=(ar,en)=>lang==='ar'?ar:en;
-  const sessionKey='nidaa.trip.v2';
+  const sessionKey='nidaa.trip.v3';
+  const [privateLogin,setPrivateLogin]=useState(()=>storage.read('nidaa.secure')==='yes');
+  async function enter(mode){
+    setMemberMode(mode==='member');
+    if(privateLogin)return;
+    setBusy(true);setError('');
+    try{
+      const result=await api('demo/'+mode,demoId(),{});
+      if(key)logout();
+      signIn(mode,result.session);
+    }catch(e){
+      if(e.message==='404'){setPrivateLogin(true);storage.write('nidaa.secure','yes');}
+      else setError(e.message==='429'?tr('أعد المحاولة بعد دقيقة.','Retry in one minute.'):t('netMsg'));
+    }finally{setBusy(false);}
+  }
   const [live,setLive]=useState(false);
   const [memberMode,setMemberMode]=useState(false);
   const [selected,setSelected]=useState(null);
@@ -124,7 +148,7 @@ export default function GroupScreen() {
         if(active && id===sequence.current){setData(result);setError(old=>old===t('netMsg')?'':old);}
       }catch(e){
         if(active && id===sequence.current){
-          if(e.message==='403'){if(selected){setSelected(null);setData(null);return;}logout();setError(c.error);return;}
+          if(e.message==='403'){if(selected){setSelected(null);setData(null);return;}if(!privateLogin){await enter(type);return;}logout();setError(c.error);return;}
           setError(t('netMsg'));
         }
       }
@@ -198,29 +222,30 @@ export default function GroupScreen() {
   }
   return <Shell>
     <section className="ng-page">
-      <h1 id="nd-main-heading" tabIndex={-1} className="v-heading">{(auth?member:memberMode)?c.title:tr('بوابة صاحب الحملة',entrance[lang][5])}</h1>
-      {!auth && <div className="ng-grid">
-        <button aria-pressed={!memberMode} onClick={()=>setMemberMode(false)}>{tr('صاحب الحملة','Organizer')}</button>
-        <button aria-pressed={memberMode} onClick={()=>setMemberMode(true)}>{tr('عضو الحملة','Pilgrim')}</button>
+      <h1 id="nd-main-heading" tabIndex={-1} className="v-heading">{!auth&&!privateLogin?tr('نداء','NIDAA'):(auth?member:memberMode)?c.title:tr('بوابة صاحب الحملة',entrance[lang][5])}</h1>
+      {!auth&&!privateLogin && <p>{tr('اختر دورك لتجربة حملة رفقة طيبة','Choose your role to explore the demo')}</p>}
+      {(!auth||!privateLogin) && <div className="ng-grid">
+        <button disabled={busy||leader} aria-pressed={leader||(!memberMode&&privateLogin)} onClick={()=>enter('leader')}>{tr('صاحب الحملة','Organizer')}</button>
+        <button disabled={busy||member} aria-pressed={member||(memberMode&&privateLogin)} onClick={()=>enter('member')}>{tr('عضو الحملة','Pilgrim')}</button>
       </div>}
-      {!auth && memberMode && <p>{tr('أول مرة؟ اختر إنشاء حساب وأدخل رمز التفعيل من صاحب حملتك.','First visit? Create an account with your activation code.')}</p>}
-      {!auth && !memberMode && <p>{tr('أدر أعضاء حملتك وحضورهم وتنبيهاتهم من مكان واحد.',entrance[lang][6])}</p>}
+      {!auth && privateLogin && memberMode && <p>{tr('أول مرة؟ اختر إنشاء حساب وأدخل رمز التفعيل من صاحب حملتك.','First visit? Create an account with your activation code.')}</p>}
+      {!auth && privateLogin && !memberMode && <p>{tr('أدر أعضاء حملتك وحضورهم وتنبيهاتهم من مكان واحد.',entrance[lang][6])}</p>}
       <p className="nd-help">{tr('نسخة تجريبية ببيانات مؤقتة. استخدم ألقابًا وهمية فقط.','Pilot with temporary data. Use fictional nicknames only.')}</p>
       {error && <p role="alert">{error}</p>}
-      {!auth && <BusinessLogin key={String(memberMode)} lang={lang} member={memberMode} signIn={signIn}/>}
+      {!auth && privateLogin && <BusinessLogin key={String(memberMode)} lang={lang} member={memberMode} signIn={signIn}/>}
       {data?.username && <div className="ng-panel">
         <strong>{tr('مرحبًا','Welcome')} · <bdi>{data.username}</bdi></strong>
         <Portfolio {...{data,tr,fmt,busy,select,update,lang}}/>
-        <details><summary>{tr('ربط حملة برمز المشرف','Link a group with a supervisor code')}</summary>
+        {privateLogin && <details><summary>{tr('ربط حملة برمز المشرف','Link a group with a supervisor code')}</summary>
           <form onSubmit={e=>{e.preventDefault();run(async()=>{
             await api('account/link',key,{code:code.trim()});setCode('');const result=await api('roster',key);select(result.group.id);setData(result);
           });}}>
             <label>{c.leader}<input type="password" required autoComplete="off" maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/></label>
             <button disabled={busy}>{t('next')}</button>
-          </form></details>
+          </form></details>}
       </div>}
-      {auth && !data && <p>{t('loading')}</p>}
-      {group && <div className="ng-trip" key={group.id}>
+      {(auth||busy) && !data && <p>{t('loading')}</p>}
+      {group && <div className="ng-trip" key={type+group.id}>
         <div className="ng-pass">
           {data.logo && <img alt={group.company} src={'data:image/png;base64,'+data.logo}/>}
           <small>{member?data.alias:tr('إدارة الحملة','Manage group')} · {group.season}</small>
